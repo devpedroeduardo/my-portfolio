@@ -13,8 +13,8 @@ const icons = [
   '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>'
 ];
 const t = pick(lang, {
-  pt: { contact: 'Contato', madeWith: 'Feito com', built: 'Construído com', styled: 'Estilizado com', deployed: 'Publicado na', madeIn: 'Feito em Sobral-CE.' },
-  en: { contact: 'Contact', madeWith: 'Built with', built: 'Framework', styled: 'Styling', deployed: 'Hosting', madeIn: 'Made in Sobral, Brazil.' },
+  pt: { contact: 'Contato', madeWith: 'Feito com', built: 'Construído com', styled: 'Estilizado com', deployed: 'Publicado na' },
+  en: { contact: 'Contact', madeWith: 'Built with', built: 'Framework', styled: 'Styling', deployed: 'Hosting' },
 });
 ---
 
@@ -47,7 +47,7 @@ const t = pick(lang, {
     </div>
 
     <p class="legal">
-      &copy; {new Date().getFullYear()} <a href="https://github.com/devpedroeduardo" class="link">Pedro Eduardo</a>. {t.madeIn}
+      &copy; {new Date().getFullYear()} <a href="https://github.com/devpedroeduardo" class="link">Pedro Eduardo</a>
     </p>
   </div>
 </footer>

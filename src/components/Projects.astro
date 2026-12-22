@@ -44,8 +44,8 @@ const t = pick(lang, {
     title: "Projetos em destaque",
     openCase: "Estudo de caso",
     techLabel: "Tecnologias",
-    code: "Código", codeAria: "Ver código-fonte",
-    live: "Ver online", liveAria: "Ver projeto online",
+    code: "Código",
+    live: "Ver online",
     soonTitle: "Novos projetos em breve",
     soonText: "Estou finalizando novos projetos. Enquanto isso, veja o que estou construindo no meu GitHub.",
     modalTitle: "Projeto", noImages: "Sem imagens disponíveis.", screenshot: "captura de tela",
@@ -105,8 +105,8 @@ const t = pick(lang, {
     title: "Featured projects",
     openCase: "Case study",
     techLabel: "Built with",
-    code: "Code", codeAria: "View source code",
-    live: "Live demo", liveAria: "Open live project",
+    code: "Code",
+    live: "Live demo",
     soonTitle: "More projects coming soon",
     soonText: "I am finishing new projects. In the meantime, see what I am building on my GitHub.",
     modalTitle: "Project", noImages: "No images available.", screenshot: "screenshot",
@@ -249,8 +249,8 @@ const projects: Project[] = [
                   <p class="tech"><span class="tech-l">{t.techLabel}:</span> {project.technologies.join(", ")}.</p>
                   <div class="links">
                     <button type="button" class="open-modal-btn btn btn-line" data-id={project.id} data-title={project.title} data-desc={project.longDescription || project.description} data-link={project.link}>{t.openCase}</button>
-                    <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={t.codeAria} class="link">{t.code}</a>
-                    {project.preview && <a href={project.preview} target="_blank" rel="noopener noreferrer" aria-label={t.liveAria} class="link">{t.live}</a>}
+                    <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`${t.code}: ${project.title}`} class="link">{t.code}</a>
+                    {project.preview && <a href={project.preview} target="_blank" rel="noopener noreferrer" aria-label={`${t.live}: ${project.title}`} class="link">{t.live}</a>}
                   </div>
                 </div>
               </div>
@@ -267,8 +267,8 @@ const projects: Project[] = [
                 <p class="tech"><span class="tech-l">{t.techLabel}:</span> {project.technologies.join(", ")}.</p>
                 <div class="links">
                   <button type="button" class="open-modal-btn btn btn-line" data-id={project.id} data-title={project.title} data-desc={project.longDescription || project.description} data-link={project.link}>{t.openCase}</button>
-                  <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={t.codeAria} class="link">{t.code}</a>
-                  {project.preview && <a href={project.preview} target="_blank" rel="noopener noreferrer" aria-label={t.liveAria} class="link">{t.live}</a>}
+                  <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`${t.code}: ${project.title}`} class="link">{t.code}</a>
+                  {project.preview && <a href={project.preview} target="_blank" rel="noopener noreferrer" aria-label={`${t.live}: ${project.title}`} class="link">{t.live}</a>}
                 </div>
               </div>
             </article>
