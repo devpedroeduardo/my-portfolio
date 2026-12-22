@@ -1,0 +1,230 @@
+---
+// src/components/Coroa.astro
+// Cena 7, a coroa: as telas dos projetos se espalham, viram uma linha, um círculo em volta do eclipse e um arco
+// na base. Cada tela abre o estudo de caso do projeto dela. O título dos projetos nasce no fim da cena.
+import { Image } from 'astro:assets';
+import { pick, type Lang } from '../i18n';
+import finpocket1 from '../assets/my-finpocket-1.png';
+import finpocket2 from '../assets/my-finpocket-2.png';
+import landing1 from '../assets/otilc-landing-1.png';
+import landing2 from '../assets/otilc-landing-2.png';
+import neo1 from '../assets/neo-estech-1.png';
+import neo2 from '../assets/neo-estech-2.png';
+import otilc1 from '../assets/otilc-1.png';
+import otilc2 from '../assets/otilc-2.png';
+import otilc3 from '../assets/otilc-3.png';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+
+const t = pick(lang, {
+  pt: {
+    frase: ['Cada tela', 'resolve um', 'problema', 'de alguém.'],
+    titulo: 'Projetos em destaque',
+    intro: 'Aplicações que construí do banco de dados à interface.',
+    abrir: 'Abrir o estudo de caso',
+    venda: 'OTILC Pré-venda',
+  },
+  en: {
+    frase: ['Every screen', 'solves', "someone's", 'problem.'],
+    titulo: 'Featured projects',
+    intro: 'Applications I have built from database to interface.',
+    abrir: 'Open the case study',
+    venda: 'OTILC Pre-sale',
+  },
+});
+
+const gh = 'https://github.com/devpedroeduardo';
+const P = {
+  otilc: { id: 'otilc', title: 'OTILC Store', link: `${gh}/otilc-store` },
+  landing: { id: 'otilc-landing', title: t.venda, link: `${gh}/otilc-landing` },
+  fin: { id: 'myfinpocket', title: 'MyFinPocket', link: `${gh}/my-finpocket` },
+  neo: { id: 'neo-estech', title: 'NEO Estech', link: `${gh}/neo-estech-project` },
+};
+// A ordem alterna os projetos. As cinco últimas só existem no desktop.
+const telas: [ImageMetadata, (typeof P)[keyof typeof P]][] = [
+  [otilc1, P.otilc], [neo2, P.neo], [landing2, P.landing], [finpocket1, P.fin], [otilc3, P.otilc], [neo1, P.neo], [landing1, P.landing], [finpocket2, P.fin], [otilc2, P.otilc],
+  [neo2, P.neo], [otilc1, P.otilc], [finpocket1, P.fin], [landing2, P.landing], [neo1, P.neo],
+];
+---
+
+<section class="trilho coroa entra">
+  <div class="palco">
+    <div class="eclipse-css" aria-hidden="true"></div>
+    <h2 class="display meio">{t.frase.map((l) => <span>{l} </span>)}</h2>
+    <div class="telas" data-foco="0.55">
+      {telas.map(([img, p], i) => (
+        <button
+          type="button"
+          class={`open-modal-btn tela ${i > 8 ? 'extra' : ''}`}
+          data-id={p.id} data-title={p.title} data-link={p.link}
+          aria-label={`${t.abrir}: ${p.title}`}
+          tabindex={i < 4 ? undefined : -1}
+        >
+          <Image src={img} alt="" widths={[320, 560]} sizes="(min-width: 1024px) 22vw, 40vw" format="webp" quality={65} loading="lazy" decoding="async" />
+        </button>
+      ))}
+    </div>
+    <div class="abre wrap" id="projects" data-ponto="0.86">
+      <h2 class="display">{t.titulo}</h2>
+      <p>{t.intro}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.coroa', () => import('../scripts/cenas/coroa'));
+</script>
+
+<style>
+  .coroa {
+    --pin: 325vh;
+    --sobre: calc(100lvh + 45vh);
+    z-index: 2;
+  }
+  .palco {
+    background: var(--vazio);
+    padding-block: 6rem 4rem;
+  }
+  .meio {
+    margin: 0;
+    text-align: center;
+    color: var(--coroa);
+    font-size: min(clamp(2rem, 6vw, 5rem), 9svh);
+  }
+  .meio span,
+  .abre h2 {
+    display: block;
+  }
+  .eclipse-css {
+    display: none;
+  }
+  .telas {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(0.5rem, 1.2vw, 1rem);
+    max-width: 80rem;
+    margin: 3rem auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+  .tela {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: var(--vazio-2);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    aspect-ratio: 16 / 10;
+  }
+  .tela :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 0 0;
+  }
+  .tela.extra {
+    display: none;
+  }
+  .tela:hover :global(img),
+  .tela:focus-visible :global(img) {
+    filter: brightness(1.15);
+  }
+  .abre h2 {
+    margin: 0 0 1rem;
+    color: var(--coroa);
+    font-size: min(clamp(2.4rem, 7vw, 7.2rem), 16svh);
+  }
+  .abre p {
+    margin: 0;
+    max-width: 52ch;
+    font-size: 1.15rem;
+    color: rgb(220 233 234 / 0.86);
+  }
+  .abre:focus {
+    outline: none;
+  }
+
+  :global(.filme) .palco {
+    padding: 0;
+  }
+  :global(.filme) .telas {
+    position: absolute;
+    left: 50%;
+    top: 50svh;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    display: block;
+  }
+  :global(.filme) .tela {
+    --l: min(17vw, 29svh);
+    position: absolute;
+    width: var(--l);
+    left: calc(var(--l) / -2);
+    top: calc(var(--l) / -3.2);
+    outline: 1px solid rgb(5 11 16 / 0.7);
+  }
+  :global(.filme) .coroa:global(.viva) .tela {
+    will-change: transform;
+  }
+  :global(.filme) .meio {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50svh;
+    font-size: min(5vw, 5.6svh);
+    line-height: 1;
+  }
+  /* O eclipse no centro do círculo: lua escura, fio de ouro e a coroa em volta. */
+  :global(.filme) .eclipse-css {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50svh;
+    width: min(48vw, 50svh);
+    aspect-ratio: 1;
+    margin: calc(min(48vw, 50svh) / -2);
+    border-radius: 50%;
+  }
+  /* Lua, fio e brilho num degradê só, que gira e escala sem ser redesenhado. */
+  :global(.filme) .eclipse-css::before {
+    content: '';
+    position: absolute;
+    inset: -75%;
+    background: radial-gradient(closest-side, var(--vazio) 39.8%, #fff1cf 40.1% 40.8%, rgb(255 233 184 / 0.75) 41.6%, rgb(255 178 26 / 0.42) 48%, rgb(255 178 26 / 0.17) 62%, rgb(255 178 26 / 0.05) 82%, transparent);
+  }
+  :global(.filme) .abre {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--header-h) + 5svh);
+  }
+  @media (min-width: 1024px) {
+    :global(.filme) .tela.extra {
+      display: block;
+    }
+  }
+  @media (max-width: 1023px) {
+    .coroa {
+      --pin: 185vh;
+      --sobre: calc(100lvh + 32vh);
+    }
+    :global(.filme) .tela {
+      --l: min(29vw, 20svh);
+    }
+    :global(.filme) .coroa:global(.viva) .tela {
+    will-change: transform;
+  }
+  :global(.filme) .meio {
+      font-size: min(5.5vw, 3.5svh);
+    }
+    :global(.filme) .eclipse-css {
+      width: min(52vw, 34svh);
+      margin: calc(min(52vw, 34svh) / -2);
+    }
+  }
+</style>

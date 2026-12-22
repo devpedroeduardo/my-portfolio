@@ -2,11 +2,22 @@
 // src/components/HomePage.astro
 // Página inicial completa. As rotas / (português) e /en/ (inglês) usam este componente.
 import MainLayout from '@/layouts/MainLayout.astro';
-import Hero from '@/components/Hero.astro';
+import Abertura from '@/components/Abertura.astro';
+import Eclipse from '@/components/Eclipse.astro';
+import Portal from '@/components/Portal.astro';
+import Ia from '@/components/Ia.astro';
+import Quem from '@/components/Quem.astro';
+import Construir from '@/components/Construir.astro';
+import Trabalho from '@/components/Trabalho.astro';
+import Method from '@/components/Method.astro';
+import Coroa from '@/components/Coroa.astro';
+import Dobra from '@/components/Dobra.astro';
+import Wall from '@/components/Wall.astro';
 import Projects from '@/components/Projects.astro';
 import Services from '@/components/Services.astro';
 import Experience from '@/components/Experience.astro';
 import About from '@/components/About.astro';
+import Mergulho from '@/components/Mergulho.astro';
 import Contact from '@/components/Contact.astro';
 import Footer from '@/components/Footer.astro';
 import { pick, type Lang } from '../i18n';
@@ -17,47 +28,32 @@ const { lang } = Astro.props;
 const meta = pick(lang, {
   pt: {
     title: 'Pedro Eduardo · Desenvolvedor Full-Stack',
-    description: 'Portfólio de Pedro Eduardo, desenvolvedor full-stack em Sobral-CE: sistemas com TypeScript, Next.js, NestJS e PostgreSQL, construídos com um time de agentes de IA.',
+    description: 'Portfólio de Pedro Eduardo, desenvolvedor full-stack em Sobral-CE: sistemas com TypeScript, Next.js, NestJS e PostgreSQL, automações e IA aplicada.',
   },
   en: {
     title: 'Pedro Eduardo · Full-Stack Developer',
-    description: 'Portfolio of Pedro Eduardo, a full-stack developer from Brazil: systems built with TypeScript, Next.js, NestJS and PostgreSQL, with a team of AI agents.',
+    description: 'Portfolio of Pedro Eduardo, a full-stack developer from Brazil: systems built with TypeScript, Next.js, NestJS and PostgreSQL, automation and applied AI.',
   },
 });
 ---
 
 <MainLayout title={meta.title} description={meta.description} lang={lang}>
-  <Hero lang={lang} />
-
-  <div id="projects" class="min-h-screen py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto">
-      <Projects lang={lang} />
-    </div>
-  </div>
-
-  <div id="services" class="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-gray-800/30">
-    <div class="max-w-6xl mx-auto">
-      <Services lang={lang} />
-    </div>
-  </div>
-
-  <div id="experience" class="py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto">
-      <Experience lang={lang} />
-    </div>
-  </div>
-
-  <div id="about" class="min-h-screen py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8 bg-gray-800/30">
-    <div class="max-w-6xl mx-auto">
-      <About lang={lang} />
-    </div>
-  </div>
-
-  <div id="contact" class="min-h-screen py-16 sm:py-20 md:py-24 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-6xl mx-auto">
-      <Contact lang={lang} />
-    </div>
-  </div>
-
+  <Abertura lang={lang} />
+  <Eclipse lang={lang} />
+  <Quem lang={lang} />
+  <About lang={lang} />
+  <Trabalho lang={lang} />
+  <Method lang={lang} />
+  <Portal lang={lang} />
+  <Wall lang={lang} />
+  <Coroa lang={lang} />
+  <Projects lang={lang} />
+  <Ia lang={lang} />
+  <Dobra lang={lang} />
+  <Experience lang={lang} />
+  <Construir lang={lang} />
+  <Services lang={lang} />
+  <Mergulho />
+  <Contact lang={lang} />
   <Footer lang={lang} />
 </MainLayout>

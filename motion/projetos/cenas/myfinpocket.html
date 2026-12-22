@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, height=800" />
+<script src="../vendor/gsap.min.js"></script>
+<style>
+  body { margin: 0; }
+  #root { position: relative; width: 1280px; height: 800px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #17a57a, #0a5a43 78%); }
+  #palco { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform: scale(1); transform-origin: 0 0; perspective: 1500px; }
+  #giro, #mundo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  #mundo { left: 0; top: 0; }
+  .tela { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+  .vidro { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 60px 110px rgba(0, 0, 0, .42); }
+  .vidro img { display: block; width: 100%; height: 100%; }
+  .brilho { position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1) 50%, transparent); }
+  .furo { position: absolute; transform: translateZ(0.2px); }
+  .peca { position: absolute; background-repeat: no-repeat; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="myfinpocket" data-start="0" data-duration="10" data-width="1280" data-height="800" data-fps="60">
+  <div id="palco">
+    <div id="giro">
+      <div id="mundo">
+        <div class="tela" style="width:1240px;height:591.625460284061px;margin:-295.8127301420305px 0 0 -620px;transform:translate3d(0px,0px,0px) rotateY(0deg)"><div class="vidro"><img src="../telas/my-finpocket-1.png" alt="" /><div class="brilho" id="b-0"></div></div><div class="furo" style="left:233.5192004208311px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background:#030517"></div><div class="peca" id="p-0-0" style="left:233.5192004208311px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background-image:url(../telas/my-finpocket-1.png);background-size:1240px 591.625460284061px;background-position:-233.5192004208311px -223.08258811152024px"></div><div class="furo" style="left:481.3887427669647px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background:#030517"></div><div class="peca" id="p-0-1" style="left:481.3887427669647px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background-image:url(../telas/my-finpocket-1.png);background-size:1240px 591.625460284061px;background-position:-481.3887427669647px -223.08258811152024px"></div><div class="furo" style="left:729.9105733824302px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background:#030517"></div><div class="peca" id="p-0-2" style="left:729.9105733824302px;top:223.08258811152024px;width:236.78064176749078px;height:93.27722251446606px;border-radius:9px;background-image:url(../telas/my-finpocket-1.png);background-size:1240px 591.625460284061px;background-position:-729.9105733824302px -223.08258811152024px"></div></div>
+        <div class="tela" style="width:330px;height:506.6977611940298px;margin:-253.3488805970149px 0 0 -165px;transform:translate3d(760px,90px,260px) rotateY(-14deg)"><div class="vidro"><img src="../telas/my-finpocket-3.png" alt="" /><div class="brilho" id="b-1"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const cam = [[190,20,-330,9,16,0.6],[-70,-30,330,7,-13,-0.7],[650,60,300,4,10,0.7]], passo = 10 / cam.length, viagem = 1.3;
+  const tl = gsap.timeline({ paused: true });
+  const mundo = ([x, y, z]) => ({ x: -x, y: -y, z: z });
+  const giro = ([, , , rx, ry, rz]) => ({ rotationX: rx, rotationY: ry, rotationZ: rz });
+  // Em cada parada a câmera deriva; entre paradas ela viaja. A última volta à primeira: o loop não tem emenda.
+  const deriva = ([x, y, z, rx, ry, rz]) => [x + 34, y - 10, z + 70, rx - 2, ry * 0.45, rz * 0.2];
+  gsap.set("#mundo", mundo(cam[0])); gsap.set("#giro", giro(cam[0])); gsap.set(".brilho", { xPercent: -130, skewX: -12 });
+  cam.forEach((k, i) => {
+    const t = i * passo, fim = deriva(k), prox = cam[(i + 1) % cam.length], parado = passo - viagem;
+    for (const [alvo, f] of [["#mundo", mundo], ["#giro", giro]]) {
+      tl.fromTo(alvo, f(k), { ...f(fim), duration: parado, ease: "sine.out", immediateRender: i === 0 }, t);
+      tl.fromTo(alvo, f(fim), { ...f(prox), duration: viagem, ease: "expo.inOut", immediateRender: false }, t + parado);
+    }
+  });
+  const paradas = [1,2];
+  paradas.forEach((p, i) => tl.fromTo("#b-" + i, { xPercent: -130 }, { xPercent: 330, duration: 1.6, ease: "sine.inOut", immediateRender: false }, p * passo + 0.15));
+  // As peças sobem da tela com sombra e voltam antes de a câmera sair.
+  const chao = { z: 0.5, boxShadow: "0px 0px 0px rgba(0,0,0,0)" };
+  for (const { id, alt, j, parada } of [{"id":"#p-0-0","alt":90,"j":0,"parada":1},{"id":"#p-0-1","alt":130,"j":1,"parada":1},{"id":"#p-0-2","alt":170,"j":2,"parada":1}]) {
+    const t = parada * passo;
+    gsap.set(id, chao);
+    tl.to(id, { z: alt, boxShadow: "0px " + alt * 0.3 + "px " + alt * 0.55 + "px rgba(0,0,0,.45)", duration: 0.9, ease: "back.out(1.5)" }, t + 0.05 + j * 0.12);
+    tl.to(id, { ...chao, duration: 0.5, ease: "power2.in" }, t + passo - viagem - 0.4 + j * 0.05);
+  }
+  window.__timelines = window.__timelines || {};
+  window.__timelines["myfinpocket"] = tl;
+</script>
+</body>
+</html>

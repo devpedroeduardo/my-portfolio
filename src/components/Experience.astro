@@ -15,12 +15,11 @@ const { lang = "pt" } = Astro.props;
 
 const t = pick(lang, {
   pt: {
-    eyebrow: "Trajetória",
     title: "Experiência e formação",
     itens: [
       { periodo: "2026 – atual", cargo: "Desenvolvedor Full-Stack", local: "Freelance", tipo: "trabalho",
-        pontos: ["E-commerce completo para a marca OTILC: API em NestJS, loja e painel em Next.js, PostgreSQL e Pix com Mercado Pago.", "Montei e coordeno um time de agentes de IA (Claude Code e Codex) que desenvolve por spec, com revisão cruzada entre fornecedores e CI obrigatório.", "Vitrine de pré-venda que validou a marca, com Lighthouse de 98 a 100."],
-        tags: ["NestJS", "Next.js", "PostgreSQL", "Claude Code", "Codex"] },
+        pontos: ["E-commerce completo para a marca OTILC: API em NestJS, loja e painel em Next.js, PostgreSQL e Pix com Mercado Pago.", "Uso engenharia de IA e orquestração no desenvolvimento, com revisão minha em tudo o que vai ao ar.", "Vitrine de pré-venda que validou a marca, com Lighthouse de 98 a 100."],
+        tags: ["NestJS", "Next.js", "PostgreSQL", "Docker", "Playwright"] },
       { periodo: "abr/2025 – jul/2026", cargo: "Analista de TI", local: "Distribuidora Donizete", tipo: "trabalho",
         pontos: ["Sustentação do ERP TOTVS WinThor nos processos operacionais, logísticos e financeiros.", "Aplicações internas em React e Node.js integrando dados do ERP às regras do negócio.", "Consultas SQL em Oracle e MySQL para relatórios de gestão.", "Automação de rotinas manuais com scripts."],
         tags: ["WinThor", "Oracle", "MySQL", "React", "Node.js"] },
@@ -30,17 +29,16 @@ const t = pick(lang, {
       { periodo: "2020 – 2021", cargo: "Desenvolvimento Web Full-Stack", local: "Trybe · 1.500 horas", tipo: "estudo",
         pontos: ["Formação intensiva em front-end, back-end, banco de dados e testes, com projetos avaliados por entrega."],
         tags: ["JavaScript", "React", "Node.js", "SQL"] },
-      { periodo: "2019 – previsão dez/2027", cargo: "Engenharia de Computação", local: "Universidade Federal do Ceará (UFC)", tipo: "estudo",
+      { periodo: "2019 – previsão dez/2027", cargo: "Engenharia da Computação", local: "Universidade Federal do Ceará (UFC)", tipo: "estudo",
         pontos: ["Bacharelado em andamento."], tags: [] },
     ] as Item[],
   },
   en: {
-    eyebrow: "Background",
     title: "Experience and education",
     itens: [
       { periodo: "2026 – present", cargo: "Full-Stack Developer", local: "Freelance", tipo: "trabalho",
-        pontos: ["Full e-commerce store for the OTILC brand: NestJS API, Next.js storefront and admin panel, PostgreSQL and Pix payments via Mercado Pago.", "Built and coordinate a team of AI agents (Claude Code and Codex) that ships through specs, with cross-vendor review and required CI.", "Pre-sale landing page that validated the brand, scoring 98 to 100 on Lighthouse."],
-        tags: ["NestJS", "Next.js", "PostgreSQL", "Claude Code", "Codex"] },
+        pontos: ["Full e-commerce store for the OTILC brand: NestJS API, Next.js storefront and admin panel, PostgreSQL and Pix payments via Mercado Pago.", "I use AI engineering and orchestration in development, and I review everything that ships.", "Pre-sale landing page that validated the brand, scoring 98 to 100 on Lighthouse."],
+        tags: ["NestJS", "Next.js", "PostgreSQL", "Docker", "Playwright"] },
       { periodo: "Apr 2025 – Jul 2026", cargo: "IT Analyst", local: "Distribuidora Donizete (distribution company)", tipo: "trabalho",
         pontos: ["Supported the TOTVS WinThor ERP across operations, logistics and finance.", "Built internal React and Node.js applications connecting ERP data to business rules.", "Wrote SQL queries in Oracle and MySQL for management reports.", "Automated repetitive manual tasks with scripts."],
         tags: ["WinThor ERP", "Oracle", "MySQL", "React", "Node.js"] },
@@ -57,51 +55,169 @@ const t = pick(lang, {
 });
 
 const itens = t.itens;
+const cover = (i: number) => (itens.length > 1 ? (i / (itens.length - 1)) * 0.86 : 0);
 ---
 
-<section class="relative">
-  <div class="text-center mb-14">
-    <h2 class="text-blue-400 font-medium tracking-wide text-sm uppercase mb-2">{t.eyebrow}</h2>
-    <h3 class="text-3xl md:text-5xl font-bold text-white">{t.title}</h3>
-  </div>
+<section id="experience" class="sec">
+  <div class="wrap">
+    <h2 class="display h2" data-titulo>{t.title}</h2>
 
-  <ol class="relative max-w-3xl mx-auto border-l border-white/10 ml-3 sm:ml-auto">
-    {itens.map((item) => (
-      <li class="relative pl-8 sm:pl-10 pb-12 last:pb-0">
-        <span
-          class={`absolute -left-[9px] top-1.5 h-4 w-4 rounded-full ring-4 ring-gray-900 ${
-            item.tipo === "trabalho" ? "bg-blue-500" : "bg-purple-500"
-          }`}
-          aria-hidden="true"
-        ></span>
-
-        <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-2">
-          <h4 class="text-xl font-semibold text-white">
-            {item.cargo}
-            <span class="block sm:inline text-base font-normal text-neutral-400 sm:before:content-['·'] sm:before:mx-2">{item.local}</span>
-          </h4>
-          <span class="text-sm text-neutral-500 whitespace-nowrap tabular-nums">{item.periodo}</span>
-        </div>
-
-        <ul class="space-y-1.5 text-neutral-300 leading-relaxed">
-          {item.pontos.map((ponto) => (
-            <li class="flex gap-2">
-              <span class="text-blue-400 mt-1.5 h-1.5 w-1.5 rounded-full bg-current flex-none" aria-hidden="true"></span>
-              <span>{ponto}</span>
-            </li>
-          ))}
-        </ul>
-
-        {item.tags.length > 0 && (
-          <div class="flex flex-wrap gap-2 mt-4">
-            {item.tags.map((tag) => (
-              <span class="px-2.5 py-1 text-xs font-medium text-blue-200 bg-blue-500/10 rounded-md border border-blue-500/10">
-                {tag}
-              </span>
-            ))}
+    <ol class="timeline">
+      <li class="track" aria-hidden="true"><span class="fill"></span></li>
+      {itens.map((item, i) => (
+        <li class="item">
+          <span class="phase" style={`--cover:${cover(i).toFixed(2)}`} data-cover={cover(i).toFixed(2)} aria-hidden="true"></span>
+          <div class="body">
+            <div class="quem">
+              <h3>{item.cargo}</h3>
+              <p class="where">{item.local}</p>
+              <p class="when">{item.periodo}</p>
+            </div>
+            <div>
+            <ul class="points">
+              {item.pontos.map((ponto) => <li>{ponto}</li>)}
+            </ul>
+            {item.tags.length > 0 && <p class="tags">{item.tags.join(", ")}.</p>}
+            </div>
           </div>
-        )}
-      </li>
-    ))}
-  </ol>
+        </li>
+      ))}
+    </ol>
+  </div>
 </section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('#experience', () => import('../scripts/cenas/experiencia'));
+</script>
+
+<style>
+  .sec {
+    padding-block: calc(var(--header-h) + 4rem) 5rem;
+    scroll-margin-top: 0;
+    background: var(--vazio);
+    color: var(--dia);
+  }
+  .h2 {
+    margin: 0 0 clamp(2rem, 4vw, 3rem);
+    color: var(--coroa);
+  }
+  .timeline {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(2rem, 3vw, 2.5rem);
+  }
+  .track {
+    position: absolute;
+    left: 1.25rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 3px;
+    translate: -50% 0;
+    background: rgb(255 233 184 / 0.16);
+  }
+  .fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--sol);
+    transform-origin: top;
+  }
+  .item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+  }
+  /* Fase do eclipse: sol inteiro no mais recente, quase coberto no mais antigo. */
+  .phase {
+    position: relative;
+    z-index: 1;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--sol);
+    box-shadow: 0 0 0 5px var(--vazio), 0 0 1.6rem 0.2rem rgb(255 178 26 / 0.35);
+    overflow: hidden;
+  }
+  .phase::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #15303f;
+    translate: calc((1 - var(--cover)) * 100%) 0;
+  }
+  h3 {
+    margin: 0;
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.15;
+    color: var(--coroa);
+  }
+  .when {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sol);
+  }
+  .where {
+    margin: 0.3rem 0 0.2rem;
+    font-weight: 600;
+  }
+  .points {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 68ch;
+  }
+  .points li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--sol);
+  }
+  .tags {
+    margin: 0.7rem 0 0;
+    max-width: 68ch;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: rgb(220 233 234 / 0.72);
+  }
+  .body {
+    display: grid;
+    gap: 0.8rem;
+  }
+  @media (max-width: 1023px) {
+    .sec {
+      padding-block: calc(var(--header-h) + 1.5rem) 3rem;
+    }
+    .item {
+      column-gap: 0.9rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .body {
+      grid-template-columns: 22rem minmax(0, 1fr);
+      gap: 3rem;
+    }
+  }
+  /* No filme, a dobra abre por cima desta seção. */
+  :global(.filme) .sec {
+    margin-top: -100lvh;
+    z-index: 1;
+  }
+</style>

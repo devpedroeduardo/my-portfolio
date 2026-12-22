@@ -1,0 +1,160 @@
+---
+// Filme em loop com poster. Só toca quando está visível; a pessoa pode pausar e tocar.
+// Com o movimento desligado fica no poster até apertar tocar.
+import { pick, type Lang } from '../i18n';
+
+interface Props {
+  name: 'eclipse' | 'otilc' | 'otilc-landing' | 'myfinpocket' | 'neo-estech';
+  wide?: boolean; // versão 1600x1000 (otilc-g) a partir de 1024px
+  label: string; // nome do filme, entra no nome acessível do botão
+  lang?: Lang;
+  ratio?: string; // largura/altura, ex.: "1120/700"
+  overlay?: boolean; // botão sobre o filme (padrão) ou na barra de baixo, junto da legenda
+  class?: string;
+  frameClass?: string;
+}
+const { name, wide = false, label, lang = 'pt', ratio, overlay = true, class: cls = '', frameClass = '' } = Astro.props;
+const square = name === 'eclipse';
+const aspect = ratio ?? (square ? '1 / 1' : '1120 / 700');
+const [w, h] = square ? [1000, 1000] : [1120, 700];
+
+const t = pick(lang, {
+  pt: { pause: 'Pausar o filme', play: 'Tocar o filme' },
+  en: { pause: 'Pause the film', play: 'Play the film' },
+});
+---
+
+<figure class={`film ${overlay ? 'film-overlay' : ''} ${cls}`} data-film data-wide-poster={wide ? `/motion/${name}-g.webp` : undefined} data-pause={`${t.pause}: ${label}`} data-play={`${t.play}: ${label}`}>
+  <div class={`film-frame ${frameClass}`} style={`aspect-ratio:${aspect}`}>
+    <video
+      class="film-video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={`/motion/${name}.webp`}
+      width={w}
+      height={h}
+      aria-hidden="true"
+      tabindex="-1"
+    >
+      {wide && <source media="(min-width: 1024px)" src={`/motion/${name}-g.mp4`} type="video/mp4" />}
+      <source src={`/motion/${name}.mp4`} type="video/mp4" />
+    </video>
+  </div>
+  <div class="film-bar">
+    <button type="button" class="film-toggle" data-state="pause" aria-label={`${t.pause}: ${label}`}>
+      <svg class="icon-pause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+      <svg class="icon-play" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" /></svg>
+    </button>
+    <slot name="caption" />
+  </div>
+</figure>
+
+<style>
+  .film {
+    position: relative;
+    margin: 0;
+  }
+  .film-frame {
+    position: relative;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--noite);
+  }
+  .film-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin-top: 0.75rem;
+  }
+  .film-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 2px solid var(--coroa);
+    background: var(--noite);
+    color: var(--coroa);
+    cursor: pointer;
+  }
+  .film-toggle:hover {
+    background: var(--sol);
+    border-color: var(--sol);
+    color: var(--noite);
+  }
+  .film-toggle[data-state='pause'] .icon-play,
+  .film-toggle[data-state='play'] .icon-pause {
+    display: none;
+  }
+  .film-overlay .film-bar {
+    position: absolute;
+    right: 0.9rem;
+    bottom: 0.9rem;
+    margin: 0;
+  }
+</style>
+
+<script>
+  import { comMovimento } from '../scripts/movimento';
+
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((film) => {
+    const video = film.querySelector('video') as HTMLVideoElement;
+    const button = film.querySelector('.film-toggle') as HTMLButtonElement;
+    let visible = false;
+
+    // O poster acompanha a versão do filme: a larga (1600x1000) a partir de 1024px.
+    const widePoster = film.dataset.widePoster;
+    if (widePoster) {
+      const mq = window.matchMedia('(min-width: 1024px)');
+      const setPoster = () => (video.poster = mq.matches ? widePoster : video.dataset.poster ?? '');
+      video.dataset.poster = video.getAttribute('poster') ?? '';
+      mq.addEventListener('change', setPoster);
+      setPoster();
+    }
+    let choice: 'play' | 'pause' | null = null; // escolha da pessoa vence a automática
+
+    const wantsPlay = () => {
+      if (choice === 'pause') return false;
+      if (choice === 'play') return visible;
+      return visible && comMovimento;
+    };
+
+    const paint = (playing: boolean) => {
+      button.dataset.state = playing ? 'pause' : 'play';
+      button.setAttribute('aria-label', (playing ? film.dataset.pause : film.dataset.play) ?? '');
+    };
+
+    const sync = () => {
+      const play = wantsPlay();
+      if (play && video.paused) video.play().catch(() => {});
+      if (!play && !video.paused) video.pause();
+      // O botão mostra a intenção: com a aba sem codec, o poster fica e o botão continua coerente.
+      paint(choice === 'play' ? true : choice === 'pause' ? false : comMovimento);
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.25 },
+    ).observe(film);
+
+    button.addEventListener('click', () => {
+      const playing = button.dataset.state === 'pause';
+      choice = playing ? 'pause' : 'play';
+      sync();
+    });
+
+    paint(comMovimento);
+  });
+</script>

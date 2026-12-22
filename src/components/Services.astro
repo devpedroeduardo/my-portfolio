@@ -1,132 +1,409 @@
 ---
 // src/components/Services.astro
+// Serviços numa régua: a rolagem gira a régua e o serviço do centro acende. Também vai por arraste, setas e clique.
+// Sem o filme (pausa, tela baixa ou sem JS), os serviços viram uma lista simples, com o mesmo texto.
 import { pick, type Lang } from "../i18n";
 const whatsapp = "5585997506944";
 const linkWhats = (texto: string) =>
   `https://wa.me/${whatsapp}?text=${encodeURIComponent(texto)}`;
 
 interface Props { lang?: Lang }
-const { lang = "pt" } = Astro.props;
+const { lang = "pt" }: Props = Astro.props;
+
+interface Servico { nome: string; texto: string; itens: string[]; prova?: string }
 
 const t = pick(lang, {
   pt: {
-    eyebrow: "Para o seu negócio",
     title: "Serviços",
-    intro: "Sites e sistemas sob medida para pequenos negócios. Me conte o que você precisa e eu envio um orçamento sem compromisso.",
-    badge: "Ideal para começar",
-    cta: "Pedir orçamento",
+    intro: "Do site de uma página ao sistema que move a empresa. Conte o que você precisa e eu envio um orçamento sem compromisso.",
+    cta: "Pedir orçamento", prev: "Serviço anterior", next: "Próximo serviço", feito: "Onde já fiz",
+    msg: (n: string) => `Olá, Pedro! Vi seu portfólio e quero um orçamento de: ${n}.`,
     servicos: [
-      {
-        nome: "Presença Digital",
-        para: "Para negócios que ainda não aparecem na internet",
-        destaque: true,
-        itens: ["Site de uma página, rápido e adaptado ao celular", "Botão direto para o seu WhatsApp", "Configuração do Google Meu Negócio para aparecer no Maps", "Domínio e publicação do site"],
-        mensagem: "Olá, Pedro! Vi seu portfólio e quero um orçamento do pacote Presença Digital.",
-      },
-      {
-        nome: "Catálogo Online",
-        para: "Para quem vende pelo Instagram ou WhatsApp",
-        destaque: false,
-        itens: ["Catálogo de produtos com fotos, preços e categorias", "Pedido enviado pronto para o seu WhatsApp", "Você mesmo atualiza os produtos", "Layout com a identidade da sua marca"],
-        mensagem: "Olá, Pedro! Vi seu portfólio e quero um orçamento de Catálogo Online.",
-      },
-      {
-        nome: "Manutenção Mensal",
-        para: "Para manter o site no ar e atualizado",
-        destaque: false,
-        itens: ["Hospedagem e acompanhamento do site", "Pequenas alterações de texto, fotos e preços", "Backups e atualizações de segurança", "Suporte pelo WhatsApp"],
-        mensagem: "Olá, Pedro! Vi seu portfólio e quero saber sobre a Manutenção Mensal.",
-      },
-    ],
+      { nome: "Sites e landing pages", texto: "Para ser encontrado, passar confiança e receber contatos.",
+        itens: ["Design próprio, sem modelo pronto", "Rápido e adaptado ao celular", "Contato direto pelo WhatsApp", "Domínio e publicação"],
+        prova: "OTILC Pré-venda, com Lighthouse de 98 a 100." },
+      { nome: "Lojas virtuais", texto: "Para vender sem depender de conversa para fechar cada pedido.",
+        itens: ["Catálogo, carrinho e estoque controlado", "Pix com confirmação automática", "Painel para produtos, fotos e pedidos", "A identidade da sua marca"],
+        prova: "OTILC Store, em andamento para um cliente real." },
+      { nome: "Sistemas sob medida", texto: "Para quando a planilha já não dá conta da operação.",
+        itens: ["Telas feitas para a sua rotina", "Login e permissões por usuário", "Banco de dados e API próprios", "Testes automáticos e documentação"],
+        prova: "Aplicações internas em uma distribuidora." },
+      { nome: "Automações", texto: "Para tirar da equipe o trabalho repetitivo.",
+        itens: ["Relatórios gerados sozinhos", "Dados levados de um sistema a outro", "Avisos e alertas automáticos", "Menos digitação e menos erro"],
+        prova: "Rotinas manuais automatizadas em uma distribuidora." },
+      { nome: "Integração com ERP", texto: "Para usar os dados do ERP fora das telas do ERP.",
+        itens: ["Consultas em Oracle e MySQL", "Aplicações ligadas às regras do negócio", "Relatórios que o ERP não entrega", "Experiência com TOTVS WinThor"],
+        prova: "Sustentação do WinThor, de abril de 2025 a julho de 2026." },
+      { nome: "Inteligência artificial", texto: "Para colocar a IA em uma tarefa concreta do seu negócio.",
+        itens: ["Leitura de fotos e documentos", "Análises e resumos dos seus dados", "Assistentes para a sua equipe", "Integração com o sistema que você já usa"],
+        prova: "MyFinPocket: a IA lê o comprovante e preenche o gasto." },
+      { nome: "Painéis e relatórios", texto: "Para decidir olhando números, sem caçar informação.",
+        itens: ["Indicadores em uma tela só", "Filtros por período, área e status", "Gráficos fáceis de ler", "Exportação em PDF"],
+        prova: "NEO Estech e MyFinPocket." },
+      { nome: "Manutenção e evolução", texto: "Para o que já existe continuar no ar e melhorar.",
+        itens: ["Correção de erros e lentidão", "Novas funções em sistemas prontos", "Backups e atualizações de segurança", "Hospedagem e acompanhamento"] },
+    ] as Servico[],
   },
   en: {
-    eyebrow: "Freelance",
     title: "Services",
-    intro: "Custom websites and web applications, built end to end. Tell me what you need and I will send you a free quote.",
-    badge: "Best place to start",
-    cta: "Request a quote",
+    intro: "From a one-page website to the system that runs the company. Tell me what you need and I will send you a free quote.",
+    cta: "Request a quote", prev: "Previous service", next: "Next service", feito: "Where I have done it",
+    msg: (n: string) => `Hi Pedro! I saw your portfolio and would like a quote for: ${n}.`,
     servicos: [
-      {
-        nome: "Business Website",
-        para: "For businesses that need a fast, professional presence online",
-        destaque: true,
-        itens: ["Fast, mobile-first website", "Contact buttons for WhatsApp and email", "Google Business Profile setup", "Domain setup and deployment"],
-        mensagem: "Hi Pedro! I saw your portfolio and would like a quote for a business website.",
-      },
-      {
-        nome: "Web Application",
-        para: "For products and internal tools that need a back end",
-        destaque: false,
-        itens: ["Full-stack app with React or Next.js and Node.js", "Database design, authentication and access rules", "Automated tests running in CI", "Deployment and documentation"],
-        mensagem: "Hi Pedro! I saw your portfolio and would like to talk about a web application.",
-      },
-      {
-        nome: "Monthly Maintenance",
-        para: "To keep your site online and up to date",
-        destaque: false,
-        itens: ["Hosting and monitoring", "Small content and layout changes", "Backups and security updates", "Support via WhatsApp or email"],
-        mensagem: "Hi Pedro! I saw your portfolio and would like to know about monthly maintenance.",
-      },
-    ],
+      { nome: "Websites", texto: "To be found, earn trust and get enquiries.",
+        itens: ["Original design, no templates", "Fast and mobile-first", "Contact via WhatsApp or email", "Domain and deployment"],
+        prova: "OTILC Pre-sale, scoring 98 to 100 on Lighthouse." },
+      { nome: "Online stores", texto: "To sell without a conversation to close every order.",
+        itens: ["Catalog, cart and controlled stock", "Payments confirmed automatically", "Admin panel for products and orders", "Your brand's own look"],
+        prova: "OTILC Store, in progress for a real client." },
+      { nome: "Custom systems", texto: "For when the spreadsheet can no longer keep up.",
+        itens: ["Screens built around your routine", "Login and per-user permissions", "Dedicated database and API", "Automated tests and documentation"],
+        prova: "Internal applications at a distribution company." },
+      { nome: "Automation", texto: "To take repetitive work off your team.",
+        itens: ["Reports that generate themselves", "Data moved between systems", "Automatic notices and alerts", "Less typing, fewer mistakes"],
+        prova: "Manual routines automated at a distribution company." },
+      { nome: "ERP integration", texto: "To use your ERP data outside the ERP screens.",
+        itens: ["Oracle and MySQL queries", "Apps connected to business rules", "Reports the ERP does not provide", "Experience with TOTVS WinThor"],
+        prova: "WinThor support from April 2025 to July 2026." },
+      { nome: "Applied AI", texto: "To put AI to work on one concrete task in your business.",
+        itens: ["Reading photos and documents", "Analysis and summaries of your data", "Assistants for your team", "Integration with the system you already use"],
+        prova: "MyFinPocket: AI reads the receipt and fills in the expense." },
+      { nome: "Dashboards", texto: "To decide by the numbers, without hunting for them.",
+        itens: ["Key metrics on a single screen", "Filters by period, area and status", "Charts that are easy to read", "PDF export"],
+        prova: "NEO Estech and MyFinPocket." },
+      { nome: "Maintenance", texto: "To keep what you already have online and improving.",
+        itens: ["Bug and performance fixes", "New features for existing systems", "Backups and security updates", "Hosting and monitoring"] },
+    ] as Servico[],
   },
 });
 
-const servicos = t.servicos;
+const n = t.servicos.length;
+// Ponto da rolagem em que cada serviço está no centro. FOLGA é a mesma de src/scripts/cenas/servicos.ts.
+const FOLGA = 0.35;
+const ponto = (i: number) => ((i + FOLGA) / (n - 1 + 2 * FOLGA)).toFixed(4);
 ---
 
-<section class="relative">
-  <div class="text-center mb-14 max-w-2xl mx-auto">
-    <h2 class="text-blue-400 font-medium tracking-wide text-sm uppercase mb-2">{t.eyebrow}</h2>
-    <h3 class="text-3xl md:text-5xl font-bold text-white mb-4">{t.title}</h3>
-    <p class="text-neutral-400 text-lg leading-relaxed">
-      {t.intro}
-    </p>
-  </div>
+<section id="services" class="trilho servicos" data-ponto="0.01" style={`--n:${n}`}>
+  <div class="palco">
+    <div class="seguro">
+      <div class="wrap head">
+        <h2 class="display h2" data-titulo>{t.title}</h2>
+        <p class="intro">{t.intro}</p>
+      </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    {servicos.map((s) => (
-      <article
-        class={`relative flex flex-col p-6 sm:p-8 rounded-2xl border backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 ${
-          s.destaque
-            ? "bg-gradient-to-b from-blue-500/10 to-purple-500/10 border-blue-500/40 shadow-xl shadow-blue-900/20"
-            : "bg-gray-800/40 border-white/10 hover:border-white/20"
-        }`}
-      >
-        {s.destaque && (
-          <span class="absolute -top-3 left-6 px-3 py-1 text-xs font-semibold text-white bg-blue-600 rounded-full">
-            {t.badge}
-          </span>
-        )}
-        <h4 class="text-2xl font-bold text-white mb-1">{s.nome}</h4>
-        <p class="text-sm text-neutral-400 mb-6">{s.para}</p>
+      <div class="regua">
+        <div class="fita" aria-hidden="true">
+          <div class="riscos cima"><i></i></div>
+          <div class="nomes">
+            {t.servicos.map((s, i) => <span class="display nome" data-i={i}>{s.nome}</span>)}
+          </div>
+          <div class="riscos baixo"><i></i></div>
+          <b class="agulha"></b><b class="agulha pe"></b>
+        </div>
+        <div class="passar">
+          <button type="button" data-passo="-1" aria-label={t.prev}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M11 6 4 12l7 6zM20 6l-7 6 7 6z" /></svg>
+          </button>
+          <span class="conta" aria-hidden="true"><b>1</b> / {n}</span>
+          <button type="button" data-passo="1" aria-label={t.next}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m13 6 7 6-7 6zM4 6l7 6-7 6z" /></svg>
+          </button>
+          <p class="sr-only voz" aria-live="polite"></p>
+        </div>
+      </div>
 
-        <ul class="space-y-3 mb-8 text-neutral-300">
-          {s.itens.map((item) => (
-            <li class="flex gap-3">
-              <svg class="h-5 w-5 flex-none text-blue-400 mt-0.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                <path fill-rule="evenodd" d="M16.7 5.3a1 1 0 010 1.4l-8 8a1 1 0 01-1.4 0l-4-4a1 1 0 011.4-1.4L8 12.6l7.3-7.3a1 1 0 011.4 0z" clip-rule="evenodd" />
-              </svg>
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-
-        <a
-          href={linkWhats(s.mensagem)}
-          target="_blank"
-          rel="noopener noreferrer"
-          class={`mt-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-colors ${
-            s.destaque
-              ? "bg-blue-600 hover:bg-blue-700 text-white"
-              : "bg-white/5 hover:bg-white/10 text-white border border-white/10"
-          }`}
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 01-4.82-1.32l-.35-.2-3.58.94.96-3.49-.23-.36a9.43 9.43 0 01-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 016.7 2.78 9.4 9.4 0 012.77 6.7c0 5.22-4.25 9.46-9.47 9.46zm8.06-17.53A11.33 11.33 0 0012.04.63C5.76.63.65 5.74.65 12.02c0 2 .53 3.96 1.52 5.69L.55 23.63l6.06-1.59a11.36 11.36 0 005.43 1.38h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.19-5.9-3.34-8.06z" />
-          </svg>
-          {t.cta}
-        </a>
-      </article>
-    ))}
+      <div class="wrap fichas">
+        {t.servicos.map((s, i) => (
+          <article class={`ficha ${i ? "" : "ativo"}`} data-foco={ponto(i)}>
+            <div class="diz">
+              <h3>{s.nome}</h3>
+              <p class="texto">{s.texto}</p>
+              {s.prova && <p class="prova"><b>{t.feito}:</b> {s.prova}</p>}
+            </div>
+            <ul>{s.itens.map((item) => <li>{item}</li>)}</ul>
+            <a href={linkWhats(t.msg(s.nome))} target="_blank" rel="noopener noreferrer" class="btn btn-sol" aria-label={`${t.cta}: ${s.nome}`}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.04 21.5h-.01a9.45 9.45 0 01-4.82-1.32l-.35-.2-3.58.94.96-3.49-.23-.36a9.43 9.43 0 01-1.45-5.03c0-5.22 4.25-9.47 9.48-9.47a9.4 9.4 0 016.7 2.78 9.4 9.4 0 012.77 6.7c0 5.22-4.25 9.46-9.47 9.46zm8.06-17.53A11.33 11.33 0 0012.04.63C5.76.63.65 5.74.65 12.02c0 2 .53 3.96 1.52 5.69L.55 23.63l6.06-1.59a11.36 11.36 0 005.43 1.38h.01c6.28 0 11.39-5.11 11.39-11.39 0-3.04-1.19-5.9-3.34-8.06z" />
+            </svg>
+              {t.cta}
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
   </div>
 </section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.servicos', () => import('../scripts/cenas/servicos'));
+</script>
+
+<style>
+  .servicos {
+    --fio: rgb(255 233 184 / 0.22);
+    color: var(--dia);
+    background: var(--vazio);
+  }
+  .palco {
+    background: radial-gradient(60rem 41% at 50% 44%, rgb(255 178 26 / 0.13), transparent) var(--vazio);
+  }
+  .h2 {
+    margin: 0;
+    color: var(--coroa);
+  }
+  .intro {
+    margin: 0;
+    max-width: 34rem;
+    font-size: 1.1rem;
+  }
+  h3 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.4rem, 2vw, 1.7rem);
+    font-weight: 800;
+    font-stretch: 112%;
+    line-height: 1.05;
+    color: var(--coroa);
+  }
+  .texto {
+    margin: 0;
+    font-weight: 600;
+  }
+  .prova {
+    margin: 0.75rem 0 0;
+    color: rgb(220 233 234 / 0.82);
+  }
+  .prova b {
+    color: var(--sol);
+  }
+  ul {
+    display: grid;
+    align-content: start;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--sol);
+  }
+  .btn {
+    justify-self: start;
+    align-self: start;
+  }
+
+  /* Lista simples, sem o filme. */
+  .head {
+    display: grid;
+    gap: 1rem;
+    padding-top: calc(var(--header-h) + 3rem);
+    margin-bottom: 2.5rem;
+  }
+  .regua {
+    display: none;
+  }
+  .fichas {
+    display: grid;
+    padding-bottom: 4rem;
+  }
+  .ficha {
+    display: grid;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--fio);
+  }
+  @media (min-width: 1024px) {
+    .head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .ficha {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+      gap: 3rem;
+    }
+  }
+
+  /* Com o filme: a régua no meio e uma ficha por vez embaixo. */
+  :global(.filme) .servicos {
+    --pin: calc(var(--n) * 32vh);
+  }
+  :global(.filme) .seguro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.25rem, 4.5svh, 3rem);
+    padding-top: var(--header-h);
+  }
+  :global(.filme) .head {
+    width: 100%;
+    padding-top: 0;
+    margin-bottom: 0;
+  }
+  :global(.filme) .regua {
+    display: block;
+  }
+  .fita {
+    position: relative;
+    overflow: clip;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .fita:global(.pega) {
+    cursor: grabbing;
+  }
+  /* --u é a distância entre dois riscos, em pixels inteiros (servicos.ts). Risco maior a cada cinco. */
+  .riscos {
+    height: 1.1rem;
+  }
+  .riscos i {
+    display: block;
+    width: calc(var(--u, 20px) * 250);
+    height: 100%;
+    margin-left: calc(50% - var(--u, 20px) * 125 - 1px);
+    background:
+      repeating-linear-gradient(90deg, var(--coroa) 0 2px, transparent 2px calc(var(--u, 20px) * 5)) 0 0 / 100% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgb(255 233 184 / 0.45) 0 2px, transparent 2px var(--u, 20px)) 0 0 / 100% 65% no-repeat;
+  }
+  .riscos.baixo i {
+    background-position: 0 0, 0 100%;
+  }
+  .agulha {
+    position: absolute;
+    left: calc(50% - 1.5px);
+    top: 0;
+    width: 3px;
+    height: 2.2rem;
+    background: var(--sol);
+    box-shadow: 0 0 18px 3px rgb(255 178 26 / 0.65);
+  }
+  .agulha.pe {
+    top: auto;
+    bottom: 0;
+  }
+  .nomes {
+    position: relative;
+    height: clamp(5.5rem, 17svh, 10rem);
+  }
+  .nome {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: clamp(1.1rem, 3.7vw, 4.4rem);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--coroa);
+    opacity: 0;
+  }
+  .servicos:global(.viva) :is(.nome, .riscos i) {
+    will-change: transform;
+  }
+  .passar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .passar button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--coroa);
+    transition: background-color 0.2s, color 0.2s;
+  }
+  .passar button:hover {
+    background: var(--sol);
+    color: var(--vazio);
+  }
+  .conta {
+    min-width: 3.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .conta b {
+    color: var(--sol);
+  }
+  /* Todas as fichas ocupam a mesma célula: a altura é a da maior, e nada pula ao trocar. */
+  :global(.filme) .fichas {
+    width: 100%;
+    padding-bottom: 0;
+  }
+  :global(.filme) .ficha {
+    grid-area: 1 / 1;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s;
+  }
+  :global(.filme) .ficha:global(.ativo) {
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.35s 0.12s;
+  }
+  :global(.filme) .ficha > * {
+    transform: translateY(1rem);
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.12s;
+  }
+  :global(.filme) .ficha:global(.ativo) > * {
+    transform: none;
+  }
+  :global(.filme) .ficha:global(.ativo) > ul {
+    transition-delay: 0.18s;
+  }
+  :global(.filme) .ficha h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :global(.filme) .ficha .texto {
+    font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+    line-height: 1.25;
+    color: var(--coroa);
+  }
+  @media (max-width: 1023px) {
+    :global(.filme) .intro {
+      font-size: 1rem;
+    }
+    :global(.filme) .ficha {
+      gap: 1rem;
+      align-content: start;
+    }
+    :global(.filme) ul {
+      gap: 0.4rem;
+    }
+    .nome {
+      font-size: clamp(1.1rem, 5.6vw, 3rem);
+    }
+    /* O nome quase enche a tela: só a pontinha da régua se apaga. */
+    .fita {
+      mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+    }
+    .nomes {
+      height: clamp(4rem, 11svh, 7rem);
+    }
+  }
+  /* Tela baixa: fica o essencial. */
+  @media (max-width: 1023px) and (max-height: 740px) {
+    :global(.filme) .intro {
+      display: none;
+    }
+  }
+</style>

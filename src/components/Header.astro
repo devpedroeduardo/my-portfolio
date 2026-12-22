@@ -7,47 +7,162 @@ const { lang = 'pt' } = Astro.props;
 
 const t = pick(lang, {
   pt: {
-    links: [['#projects', 'Projetos'], ['#services', 'Serviços'], ['#experience', 'Experiência'], ['#about', 'Sobre'], ['#contact', 'Contato']],
+    home: 'Pedro Eduardo, início',
+    links: [['#quem', 'Quem sou'], ['#trabalho', 'Como trabalho'], ['#projects', 'Projetos'], ['#ia', 'IA'], ['#trajetoria', 'Trajetória'], ['#services', 'Serviços'], ['#contact', 'Contato']],
+    menu: 'Menu',
     switchHref: homePath.en, switchLang: 'en', switchLabel: 'EN', switchAria: 'Read in English',
   },
   en: {
-    links: [['#projects', 'Projects'], ['#services', 'Services'], ['#experience', 'Experience'], ['#about', 'About'], ['#contact', 'Contact']],
+    home: 'Pedro Eduardo, home',
+    links: [['#quem', 'About'], ['#trabalho', 'How I work'], ['#projects', 'Projects'], ['#ia', 'AI'], ['#trajetoria', 'Journey'], ['#services', 'Services'], ['#contact', 'Contact']],
+    menu: 'Menu',
     switchHref: homePath.pt, switchLang: 'pt-BR', switchLabel: 'PT', switchAria: 'Ler em português',
   },
 });
 ---
-<!-- 
-  Container principal: 
-  - Fixo no topo (z-50).
-  - 'pointer-events-none' garante que a área vazia ao redor da barra não bloqueie cliques na página.
--->
-<header class="fixed top-0 left-0 w-full z-50 py-6 pointer-events-none">
-  
-  <!-- 
-    Navbar (Sempre visível):
-    - 'pointer-events-auto' reativa os cliques nos botões.
-    - Removidas as classes de opacidade e translação (hover).
-    - Mantido o estilo glassmorphism.
-  -->
-  <nav class="pointer-events-auto flex justify-between items-center w-auto max-w-fit mx-auto px-5 sm:px-10 py-3 sm:py-4
-              bg-gray-900/80 backdrop-blur-md rounded-full
-              border border-white/10 shadow-lg shadow-black/10
-              transition-all duration-300">
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="#top" class="brand" aria-label={t.home}>
+      <svg viewBox="17 6 66 88" aria-hidden="true">
+        <path d="M17 6h14v88H17z" fill="currentColor" />
+        <path d="M38 6H50a33 33 0 0 1 0 66H46A23.5 23.5 0 1 0 38 26.40z" fill="currentColor" />
+      </svg>
+      <span>Pedro Eduardo</span>
+    </a>
 
-    <!-- Links de Navegação -->
-    <div class="flex w-full justify-center items-center gap-x-3 sm:gap-x-8 text-xs sm:text-sm font-medium text-neutral-400 whitespace-nowrap">
-      {t.links.map(([href, label]) => (
-        <a href={href} class="hover:text-white hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.6)] transition-all duration-300">{label}</a>
-      ))}
+    <nav class="nav-desktop" aria-label={lang === 'en' ? 'Main' : 'Principal'}>
+      {t.links.map(([href, label]) => <a href={href}>{label}</a>)}
+      <a href={t.switchHref} hreflang={t.switchLang} lang={t.switchLang} aria-label={t.switchAria} title={t.switchAria} class="lang">{t.switchLabel}</a>
+    </nav>
 
-      <a
-        href={t.switchHref}
-        hreflang={t.switchLang}
-        lang={t.switchLang}
-        aria-label={t.switchAria}
-        title={t.switchAria}
-        class="ml-1 sm:ml-2 px-2.5 py-1 rounded-full border border-white/15 text-white/90 hover:text-white hover:border-blue-400/60 hover:bg-blue-500/10 transition-colors"
-      >{t.switchLabel}</a>
+    <div class="nav-mobile">
+      <a href={t.switchHref} hreflang={t.switchLang} lang={t.switchLang} aria-label={t.switchAria} title={t.switchAria} class="lang">{t.switchLabel}</a>
+      <details id="menu">
+        <summary>{t.menu}</summary>
+        <nav class="panel" aria-label={lang === 'en' ? 'Main' : 'Principal'}>
+          {t.links.map(([href, label]) => <a href={href}>{label}</a>)}
+        </nav>
+      </details>
     </div>
-  </nav>
+  </div>
 </header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: var(--vazio);
+    border-bottom: 1px solid rgb(255 233 184 / 0.12);
+  }
+  .bar {
+    display: flex;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand svg {
+    height: 1.7rem;
+    width: auto;
+    overflow: visible;
+  }
+  /* No menu, as duas cores da marca invertidas: amarelo na barra preta, sem placa. */
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--sol);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .nav-desktop {
+    display: none;
+    align-items: center;
+    gap: clamp(1.1rem, 2.4vw, 2rem);
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .nav-desktop a:not(.lang):hover,
+  .panel a:hover {
+    color: var(--sol);
+  }
+  .lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    border: 2px solid var(--penumbra);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .lang:hover {
+    border-color: var(--sol);
+    color: var(--sol);
+  }
+  .nav-mobile {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  details {
+    position: relative;
+  }
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: 999px;
+    background: var(--sol);
+    color: var(--noite);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.75rem);
+    display: flex;
+    flex-direction: column;
+    min-width: 14rem;
+    padding: 0.5rem;
+    background: var(--vazio-2);
+    border: 1px solid var(--penumbra);
+    border-radius: 14px;
+  }
+  .panel a {
+    padding: 0.85rem 1rem;
+    font-weight: 600;
+  }
+  @media (min-width: 1000px) {
+    .nav-desktop {
+      display: flex;
+    }
+    .nav-mobile {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const menu = document.getElementById('menu') as HTMLDetailsElement | null;
+  if (menu) {
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>

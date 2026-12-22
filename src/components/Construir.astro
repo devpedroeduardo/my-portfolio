@@ -1,0 +1,130 @@
+---
+// src/components/Construir.astro
+// Capítulo 6: o título é construído peça por peça. Fundo igual ao das seções vizinhas, sem emenda.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+const t = pick(lang, { pt: { cap: 'Capítulo 6', linhas: ['Vamos', 'construir'] }, en: { cap: 'Chapter 6', linhas: ["Let's", 'build'] } });
+const cols = Math.max(...t.linhas.map((l) => l.length));
+const cores = ['sol', 'coroa', 'brasa', 'claro', 'mar'];
+---
+
+<section id="construir" class="trilho construir" data-ponto="0.75" data-cap={t.linhas.join(' ')}>
+  <div class="palco">
+    <div class="seguro meio">
+      <div class={`obra ${cols > 6 ? "longa" : ""}`} style={`--n:${cols}`}>
+        <p class="cap">{t.cap}</p>
+        <h2 class="sr">{t.linhas.join(' ')}</h2>
+        {t.linhas.map((l, i) => (
+          <div class="fileira" aria-hidden="true">{[...l].map((c, k) => <span class={`peca display ${cores[(k * 2 + i * 3) % 5]}`}>{c}</span>)}</div>
+        ))}
+        {t.linhas[0].length < cols - 2 && <i class="bola" aria-hidden="true"></i>}
+        <i class="chao" aria-hidden="true"></i>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.construir', () => import('../scripts/cenas/construir'));
+</script>
+
+<style>
+  .construir {
+    --pin: 105vh;
+    z-index: 1;
+    background: var(--vazio);
+  }
+  .construir:focus {
+    outline: none;
+  }
+  .palco {
+    background: var(--vazio);
+  }
+  .fileira,
+  .bola {
+    pointer-events: none;
+  }
+  .meio {
+    display: grid;
+    place-items: center;
+    padding-block: 7rem;
+  }
+  :global(.filme) .meio {
+    padding-block: var(--header-h) 0;
+  }
+  .obra {
+    position: relative;
+    --p: min(calc(92vw / var(--n)), 33svh);
+    --a: calc(var(--p) * 1.12); /* altura da peça */
+  }
+  .cap {
+    color: var(--coroa);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .peca {
+    position: relative;
+  }
+  .fileira {
+    display: flex;
+  }
+  .peca {
+    display: grid;
+    place-items: center;
+    width: var(--p);
+    height: var(--a);
+    padding-bottom: 0.08em;
+    font-size: calc(var(--p) * 0.9);
+    font-stretch: 100%;
+    line-height: 1;
+    border-radius: 7%;
+  }
+  .sol { background: var(--sol); color: var(--noite); }
+  .coroa { background: var(--coroa); color: var(--noite); }
+  .brasa { background: var(--protuberancia); color: var(--noite); }
+  .claro { background: var(--claro); color: var(--noite); }
+  .mar { background: var(--penumbra); color: var(--coroa); }
+  /* Onde a fileira de cima é mais curta, um sol rola e para em cima da de baixo. */
+  .bola {
+    position: absolute;
+    right: calc(var(--p) * 1.1);
+    bottom: calc(var(--a) + 5px);
+    width: calc(var(--p) * 1.6);
+    height: calc(var(--p) * 1.6);
+    border-radius: 50%;
+    background: linear-gradient(100deg, #ffd27a, var(--sol) 46%, #ee9d00);
+  }
+  .chao {
+    display: block;
+    height: 3px;
+    margin-top: 2px;
+    background: linear-gradient(to right, transparent, var(--sol) 12%, #fff1cf 50%, var(--sol) 88%, transparent);
+  }
+  @media (max-width: 1023px) {
+    .construir {
+      --pin: 60vh;
+    }
+    /* Palavra comprida em tela estreita: peças altas, com a letra condensada. */
+    .longa {
+      --a: calc(var(--p) * 2.3);
+    }
+    .longa .peca {
+      padding: 0;
+      font-size: calc(var(--p) * 1.62);
+      font-stretch: 62%;
+    }
+    .longa .bola {
+      right: calc(var(--p) * 0.4);
+      width: calc(var(--p) * 2.3);
+      height: calc(var(--p) * 2.3);
+    }
+  }
+</style>

@@ -2,6 +2,9 @@
 // src/layouts/MainLayout.astro
 import '@/styles/global.css'; 
 import Header from '@/components/Header.astro';
+import Detalhes from '@/components/Detalhes.astro';
+import Movimento from '@/components/Movimento.astro';
+import Indicador from '@/components/Indicador.astro';
 import { homePath, type Lang } from '../i18n';
 // import Footer from '@/components/Footer.astro'; 
 
@@ -22,13 +25,15 @@ const ptUrl = new URL(homePath.pt, base).toString();
 const enUrl = new URL(homePath.en, base).toString();
 ---
 <!doctype html>
-<html lang={htmlLang} class="scroll-smooth">
+<html lang={htmlLang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="description" content={description} />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     
-    <link rel="icon" type="image/svg+xml" href="/favicon/P.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon/marca-foice-48.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon/marca-foice.svg" />
+    <link rel="apple-touch-icon" href="/favicon/marca-foice-180.png" />
   
 
     <title>{title}</title>
@@ -52,40 +57,68 @@ const enUrl = new URL(homePath.en, base).toString();
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <!-- Antes da primeira pintura: a classe "filme" liga as cenas presas. A condição é a mesma do motor.ts. -->
     <script is:inline>
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-      }
-      window.scrollTo(0, 0);
-      window.onbeforeunload = function () {
-        window.scrollTo(0, 0);
-      }
+      (() => {
+        // O movimento é o padrão para todo mundo (decisão do Pedro). Quem preferir parado usa o botão de
+        // pausa ou ?movimento=0, e a escolha fica guardada.
+        const url = new URLSearchParams(location.search).get('movimento');
+        let escolha = url === '1' || url === '0' ? url : null;
+        try {
+          if (escolha) localStorage.setItem('movimento', escolha);
+          else escolha = localStorage.getItem('movimento');
+        } catch {}
+        const on = escolha !== '0';
+        const raiz = document.documentElement;
+        raiz.dataset.movimento = on ? 'on' : 'off';
+        const m = matchMedia('(min-height: 560px)');
+        const f = () => raiz.classList.toggle('filme', on && m.matches);
+        m.addEventListener('change', f);
+        f();
+      })();
     </script>
   </head>
-  <body class="bg-gray-900 text-neutral-200 font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200">
+  <body class="text-dia font-sans antialiased">
+    <a href="#main" class="skip">{lang === 'en' ? 'Skip to content' : 'Pular para o conteúdo'}</a>
     <Header lang={lang} />
-    <main>
+    <Detalhes />
+    <Movimento lang={lang} />
+    <Indicador />
+    <main id="main">
       <slot /> 
     </main>
+    <script>
+      import '../scripts/filme';
+    </script>
   </body>
 </html>
 
 <style is:global>
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    background: #ffb21a;
+    color: #0e2a3b;
+    font-weight: 700;
+  }
+  .skip:focus {
+    top: 0.75rem;
+  }
   ::-webkit-scrollbar {
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #0d1117; 
+    background: #050b10;
   }
   ::-webkit-scrollbar-thumb {
-    background: #30363d; 
+    background: #1b4557;
     border-radius: 5px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #484f58; 
+    background: #ffb21a;
   }
 </style>

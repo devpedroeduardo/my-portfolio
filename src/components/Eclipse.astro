@@ -1,0 +1,200 @@
+---
+// src/components/Eclipse.astro
+// Sob outra luz: o eclipse 3D à direita, seguindo o mouse, e um facho de luz que entra pelo alto à esquerda e
+// varre o texto. No mesmo lugar, a apresentação dá a vez à história do eclipse de Sobral. Desenho em src/scripts/eclipse-gl.ts; sem WebGL, sem JS ou parado, fica a imagem.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+
+const t = pick(lang, {
+  pt: {
+    titulo: ['Sob outra', 'luz.'],
+    textos: [
+      'Boas-vindas. Eu sou o Pedro, um desenvolvedor que pensa no sistema inteiro, cuida de cada detalhe e entrega o que funciona.',
+      'Em 1919, um eclipse observado em Sobral, a cidade onde moro, ajudou a confirmar a relatividade geral. Este site segue a mesma luz: começa na noite e termina em pleno sol.',
+    ],
+  },
+  en: {
+    titulo: ['In a different', 'light.'],
+    textos: [
+      "Welcome. I'm Pedro, a developer who thinks about the whole system, sweats the details and ships what works.",
+      'In 1919, an eclipse observed in Sobral, the city where I live, helped confirm general relativity. This site follows the same light: it starts at night and ends in full sun.',
+    ],
+  },
+});
+const palavras = (s: string) => s.split(' ');
+---
+
+<section class="trilho eclipse">
+  <div class="palco">
+    <div class="imagem"><img src="/motion/eclipse.webp" alt="" width="1000" height="1000" loading="lazy" decoding="async" /></div>
+    <i class="feixe" aria-hidden="true"></i>
+    <canvas class="ceu" aria-hidden="true"></canvas>
+    <div class="seguro wrap frases">
+      <div>
+        <h2 class={`display ${lang}`}>{t.titulo.map((l) => <span class="lin">{palavras(l).map((p) => <Fragment><span class="w">{p}</span>{' '}</Fragment>)}</span>)}</h2>
+        <div class="falas">
+          {t.textos.map((f) => <p>{palavras(f).map((p, i) => <Fragment>{i > 0 && ' '}<span class="w">{p}</span></Fragment>)}</p>)}
+        </div>
+      </div>
+    </div>
+    <i class="cortina" aria-hidden="true"></i>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.eclipse', () => import('../scripts/cenas/eclipse'));
+</script>
+
+<style>
+  .eclipse {
+    --pin: 288vh;
+    --sobre: calc(100lvh + 36vh);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .palco {
+    background: var(--vazio);
+  }
+  .imagem {
+    position: absolute;
+    right: -12%;
+    top: 50%;
+    width: min(75vw, 60rem);
+    height: auto;
+    translate: 0 -50%;
+    -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent);
+    mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  }
+  .imagem img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* A imagem vem do filme do teste de estoque e traz um número no meio: aqui a lua é só lua. */
+  .imagem::after {
+    content: '';
+    position: absolute;
+    inset: 31%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--vazio) 88%, transparent);
+  }
+  .ceu {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* Versão parada: o facho é um degradê. No filme, ele sai do shader. */
+  .feixe {
+    position: absolute;
+    left: -20%;
+    top: -40%;
+    width: 90%;
+    height: 90%;
+    background: radial-gradient(closest-side, rgb(255 238 205 / 0.3), transparent);
+    transform: rotate(32deg) scale(1.3, 0.5);
+  }
+  .frases {
+    position: relative;
+    padding-block: 8rem;
+  }
+  h2 {
+    margin: 0;
+    color: #fff4dc;
+    font-size: min(clamp(2.7rem, 6.2vw, 7.4rem), 17svh);
+    line-height: 0.98;
+  }
+  .frases p {
+    margin: 1.75rem 0 0;
+    max-width: 34ch;
+    text-wrap: pretty;
+    color: #f1eee6;
+    font-size: clamp(1.15rem, 1.5vw, 1.75rem);
+    font-weight: 480;
+    line-height: 1.5;
+  }
+  @media (min-width: 1024px) {
+    h2.en {
+      font-size: min(5vw, 6.2rem, 15svh);
+    }
+  }
+  .lin {
+    display: block;
+    white-space: nowrap;
+  }
+  .w {
+    display: inline-block;
+  }
+  .cortina {
+    display: none;
+  }
+  /* As duas falas ocupam o mesmo lugar, uma de cada vez. */
+  :global(.filme) .falas {
+    display: grid;
+  }
+  :global(.filme) .falas p {
+    grid-area: 1 / 1;
+  }
+
+  :global(.filme) .imagem {
+    display: none;
+  }
+  :global(.filme .semgl) .imagem {
+    display: block;
+  }
+  :global(.filme) .ceu {
+    display: block;
+  }
+  /* Fechado até a cena montar: o palco fica por cima da abertura. */
+  :global(.filme) .palco {
+    clip-path: circle(0);
+  }
+  :global(.filme) .feixe {
+    display: none;
+  }
+  :global(.filme .semgl) .feixe {
+    display: block;
+  }
+  :global(.filme) .frases {
+    inset-inline: 0;
+    display: grid;
+    align-content: center;
+    padding-block: var(--header-h) 0;
+  }
+  /* O sol que escapa da lua cresce até virar a cortina do capítulo 1. */
+  :global(.filme) .cortina {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 260vmax;
+    height: 260vmax;
+    margin: -130vmax;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--sol) 90%, #ffd98a 97%, #fff4dc 99%, transparent);
+    transform: scale(0);
+  }
+  @media (max-width: 1023px) {
+    .eclipse {
+      --pin: 194vh;
+      --sobre: calc(100lvh + 28vh);
+    }
+    .imagem {
+      right: 50%;
+      top: 0;
+      width: 110vw;
+      translate: 50% -10%;
+    }
+    .frases {
+      padding-top: 95vw;
+    }
+    :global(.filme) .frases {
+      align-content: start;
+      padding-top: calc(var(--header-h) + 4.5svh);
+    }
+  }
+</style>
