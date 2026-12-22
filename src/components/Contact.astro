@@ -1,14 +1,18 @@
 ---
 // src/components/Contact.astro
+import { Image } from 'astro:assets';
+import foto from '../assets/ME.png';
 import { pick, type Lang } from '../i18n';
 
 interface Props { lang?: Lang }
 const { lang = 'pt' } = Astro.props;
 
+const whatsapp = '5585997506944';
 const t = pick(lang, {
   pt: {
-    eyebrow: 'Vamos conversar', title: 'Entre em contato',
-    intro: 'Tem uma vaga, um projeto ou uma ideia para o seu negócio? Me mande uma mensagem. Estou disponível para oportunidades como desenvolvedor e para projetos freelance.',
+    title: 'Entre em|contato',
+    role: 'Desenvolvedor Full-Stack', open: 'Disponível', photo: 'Foto de Pedro Eduardo',
+    intro: 'Tem uma vaga, um projeto ou uma ideia para o seu negócio? Mande uma mensagem. Estou disponível para oportunidades como desenvolvedor e para projetos freelance.',
     location: 'Localização', place: 'Sobral, Ceará, Brasil', email: 'E-mail',
     name: 'Nome', namePh: 'Seu nome', emailPh: 'voce@email.com',
     message: 'Mensagem', messagePh: 'Conte sobre a vaga ou o projeto...',
@@ -16,7 +20,8 @@ const t = pick(lang, {
     sending: 'Enviando...', error: 'Não foi possível enviar a mensagem. Tente de novo.', network: 'Erro de conexão. Verifique sua internet e tente de novo.',
   },
   en: {
-    eyebrow: "Let's talk", title: 'Get in touch',
+    title: 'Get in|touch',
+    role: 'Full-Stack Developer', open: 'Available', photo: 'Photo of Pedro Eduardo',
     intro: 'Have a role, a project or an idea for your business? Send me a message. I am open to developer positions, including remote roles, and to freelance projects.',
     location: 'Location', place: 'Sobral, Ceará, Brazil (UTC−3)', email: 'Email',
     name: 'Name', namePh: 'Your name', emailPh: 'you@email.com',
@@ -27,195 +32,339 @@ const t = pick(lang, {
 });
 ---
 
-<section id="contact" class="relative py-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
-  
-  <div class="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+<section id="contact" class="sec on-light">
+  <div class="wrap grid">
+    <div>
+      <h2 class="display h2" data-titulo>{t.title.split("|").map((l, i, all) => <span class="ln">{i < all.length - 1 ? `${l} ` : l}</span>)}</h2>
+      <p class="intro measure">{t.intro}</p>
 
-  <div class="relative z-10 max-w-6xl mx-auto">
-    
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-start">
-      
-      <div class="opacity-0 animate-fade-in-left">
-        <h2 class="text-blue-400 font-medium tracking-wide text-sm uppercase mb-2">{t.eyebrow}</h2>
-        <h3 class="text-4xl md:text-5xl font-bold text-white mb-6">{t.title}</h3>
-        
-        <p class="text-neutral-300 text-lg leading-relaxed mb-8">
-          {t.intro}
-        </p>
-
-        <div class="space-y-6">
-          <div class="flex items-center gap-4 text-neutral-300 group">
-            <div class="p-3 bg-gray-800/50 rounded-lg border border-white/5 text-blue-400 group-hover:bg-blue-500/10 group-hover:border-blue-500/20 transition-all duration-300">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+      <div class="mesa-cartao">
+        <div class="cartao" data-cartao>
+          <div class="topo">
+            <Image src={foto} alt={t.photo} width={144} height={144} widths={[96, 192]} sizes="96px" class="foto" />
+            <div>
+              <p class="nome">Pedro Eduardo</p>
+              <p class="cargo">{t.role}</p>
+              <p class="aberto">{t.open}</p>
+            </div>
+          </div>
+          <dl class="info">
+            <div>
+              <dt>{t.email}</dt>
+              <dd><a href="mailto:pedroedu77@gmail.com" class="link">pedroedu77@gmail.com</a></dd>
             </div>
             <div>
-              <span class="block text-xs text-neutral-500 uppercase tracking-wider font-semibold">{t.location}</span>
-              <span class="font-medium text-white">{t.place}</span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-4 text-neutral-300 group">
-            <div class="p-3 bg-gray-800/50 rounded-lg border border-white/5 text-purple-400 group-hover:bg-purple-500/10 group-hover:border-purple-500/20 transition-all duration-300">
-               <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
+              <dt>WhatsApp</dt>
+              <dd><a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" class="link">+55 85 99750-6944</a></dd>
             </div>
             <div>
-              <span class="block text-xs text-neutral-500 uppercase tracking-wider font-semibold">{t.email}</span>
-              <a 
-                href="https://mail.google.com/mail/?view=cm&fs=1&to=pedroedu77@gmail.com" 
-                target="_blank"
-                rel="noopener noreferrer"
-                class="font-medium text-white hover:text-blue-400 transition-colors"
-              >
-                pedroedu77@gmail.com
-              </a>
+              <dt>LinkedIn</dt>
+              <dd><a href="https://www.linkedin.com/in/devpedroeduardo/" target="_blank" rel="noopener noreferrer" class="link">linkedin.com/in/devpedroeduardo</a></dd>
             </div>
-          </div>
+            <div>
+              <dt>{t.location}</dt>
+              <dd>{t.place}</dd>
+            </div>
+          </dl>
+          <i class="reflexo" aria-hidden="true"></i>
         </div>
       </div>
+    </div>
 
-      <div class="relative opacity-0 animate-fade-in-right delay-200">
-        <div class="absolute -inset-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-2xl blur-xl opacity-0 group-hover:opacity-50 transition-opacity duration-500 pointer-events-none"></div>
-
-        <div class="relative bg-gray-900/80 backdrop-blur-xl border border-white/10 p-6 sm:p-8 rounded-2xl shadow-2xl">
-          <form
-            data-sending={t.sending}
-            data-error={t.error}
-            data-network={t.network}
-            id="contact-form"
-            action="https://formspree.io/f/mwvekvpg" 
-            method="POST"
-            class="space-y-6"
-          >
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div class="space-y-2">
-                <label for="name" class="text-sm font-medium text-neutral-400">{t.name}</label>
-                <input
-                  type="text"
-                  name="from_name"
-                  id="name"
-                  placeholder={t.namePh}
-                  required
-                  class="w-full px-4 py-3 bg-gray-800/50 border border-white/10 rounded-lg text-white placeholder-neutral-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all hover:border-white/20"
-                />
-              </div>
-              <div class="space-y-2">
-                <label for="email" class="text-sm font-medium text-neutral-400">{t.email}</label>
-                <input
-                  type="email"
-                  name="reply_to"
-                  id="email"
-                  placeholder={t.emailPh}
-                  required
-                  class="w-full px-4 py-3 bg-gray-800/50 border border-white/10 rounded-lg text-white placeholder-neutral-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all hover:border-white/20"
-                />
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <label for="message" class="text-sm font-medium text-neutral-400">{t.message}</label>
-              <textarea
-                name="message"
-                id="message"
-                rows="4"
-                placeholder={t.messagePh}
-                required
-                class="w-full px-4 py-3 bg-gray-800/50 border border-white/10 rounded-lg text-white placeholder-neutral-600 focus:outline-none focus:border-blue-500/50 focus:ring-1 focus:ring-blue-500/50 transition-all resize-none hover:border-white/20"
-              ></textarea>
-            </div>
-
-            <button
-              type="submit"
-              class="w-full relative overflow-hidden group bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold py-3.5 rounded-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-600/20 focus:ring-2 focus:ring-blue-500/50 focus:outline-none"
-            >
-              <span class="relative z-10 flex items-center justify-center gap-2 transition-transform duration-300 group-hover:gap-3">
-                {t.send}
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </span>
-              <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-            </button>
-          </form>
-
-          <div
-            id="form-message"
-            class="hidden flex-col items-center justify-center py-10 text-center animate-fade-in-up"
-          >
-            <div class="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mb-4 border border-green-500/20">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <h4 class="text-2xl font-bold text-white mb-2">{t.sent}</h4>
-            <p class="text-neutral-400 mb-6">{t.thanks}</p>
-            <button 
-              id="reset-form-btn"
-              class="px-6 py-2 rounded-lg bg-gray-800 text-sm font-medium text-white border border-white/10 hover:bg-gray-700 transition-colors"
-            >
-              {t.again}
-            </button>
-          </div>
+    <div class="panel">
+      <form
+        data-sending={t.sending}
+        data-error={t.error}
+        data-network={t.network}
+        id="contact-form"
+        action="https://formspree.io/f/mwvekvpg"
+        method="POST"
+        class="form"
+      >
+        <div class="field">
+          <label for="name">{t.name}</label>
+          <input type="text" name="from_name" id="name" placeholder={t.namePh} required autocomplete="name" />
         </div>
-      </div>
+        <div class="field">
+          <label for="email">{t.email}</label>
+          <input type="email" name="reply_to" id="email" placeholder={t.emailPh} required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="message">{t.message}</label>
+          <textarea name="message" id="message" rows="5" placeholder={t.messagePh} required></textarea>
+        </div>
 
+        <p id="form-error" class="error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-noite">
+          <span class="label">{t.send}</span>
+          <svg class="arrow" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+        </button>
+      </form>
+
+      <div id="form-message" class="done" role="status" hidden>
+        <h3 class="display">{t.sent}</h3>
+        <p>{t.thanks}</p>
+        <button id="reset-form-btn" type="button" class="btn btn-line-noite">{t.again}</button>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const form = document.getElementById("contact-form") as HTMLFormElement;
+  import { cena } from '../scripts/motor';
+  cena('#contact', () => import('../scripts/cenas/contato'));
+
+  const form = document.getElementById("contact-form") as HTMLFormElement | null;
   const formMessage = document.getElementById("form-message");
   const resetBtn = document.getElementById("reset-form-btn");
+  const errorEl = document.getElementById("form-error");
 
-  if (form && formMessage && resetBtn) {
+  if (form && formMessage && resetBtn && errorEl) {
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const label = submitBtn.querySelector(".label") as HTMLElement;
+    const original = label.textContent ?? "";
+
+    const fail = (text: string | undefined) => {
+      errorEl.textContent = text ?? "";
+      errorEl.hidden = false;
+    };
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const formData = new FormData(form);
-      const submitBtn = form.querySelector('button[type="submit"]');
-      
-      if(submitBtn) {
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = `<span class="animate-pulse">${form.dataset.sending}</span>`;
-        (submitBtn as HTMLButtonElement).disabled = true;
-        (submitBtn as HTMLButtonElement).classList.add('opacity-70', 'cursor-not-allowed');
+      errorEl.hidden = true;
+      label.textContent = form.dataset.sending ?? "";
+      submitBtn.disabled = true;
+      form.setAttribute('aria-busy', 'true');
 
-        try {
-          const response = await fetch(form.action, {
-            method: "POST",
-            body: formData,
-            headers: { Accept: "application/json" },
-          });
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
 
-          if (response.ok) {
-            form.reset();
-            form.classList.add("hidden");
-            formMessage.classList.remove("hidden");
-            formMessage.classList.add("flex");
-          } else {
-            const data = await response.json();
-            console.error("Error response:", data);
-            alert(form.dataset.error);
-          }
-        } catch (error) {
-          console.error("Error:", error);
-          alert(form.dataset.network);
-        } finally {
-            submitBtn.innerHTML = originalText;
-            (submitBtn as HTMLButtonElement).disabled = false;
-            (submitBtn as HTMLButtonElement).classList.remove('opacity-70', 'cursor-not-allowed');
+        if (response.ok) {
+          form.reset();
+          form.hidden = true;
+          formMessage.hidden = false;
+          (formMessage.querySelector("h3") as HTMLElement).tabIndex = -1;
+          (formMessage.querySelector("h3") as HTMLElement).focus();
+        } else {
+          fail(form.dataset.error);
         }
+      } catch (error) {
+        console.warn("Falha de rede ao enviar o formulário:", error);
+        fail(form.dataset.network);
+      } finally {
+        label.textContent = original;
+        submitBtn.disabled = false;
+        form.removeAttribute('aria-busy');
       }
     });
 
-    resetBtn.addEventListener('click', () => {
-        formMessage.classList.add("hidden");
-        formMessage.classList.remove("flex");
-        form.classList.remove("hidden");
+    resetBtn.addEventListener("click", () => {
+      formMessage.hidden = true;
+      form.hidden = false;
+      (form.querySelector("input") as HTMLInputElement).focus();
     });
   }
 </script>
+
+<style>
+  .sec {
+    background: var(--sol);
+    color: var(--noite);
+    font-weight: 500;
+  }
+  .sec {
+    padding-block: calc(var(--header-h) + 3rem) 5rem;
+    scroll-margin-top: 0;
+  }
+  /* O mergulho termina todo em sol e se desfaz por cima daqui. */
+  :global(.filme) .sec {
+    margin-top: -100lvh;
+    min-height: 100lvh;
+    z-index: 1;
+    /* Enquanto o contato ainda sobe, o sol continua acima dele. */
+    box-shadow: 0 -70vh 0 var(--sol);
+  }
+  .grid {
+    display: grid;
+    gap: 3rem;
+  }
+  .h2 {
+    margin: 0 0 1.5rem;
+  }
+  .intro {
+    margin: 0 0 1.75rem;
+    font-size: 1.1rem;
+  }
+  .mesa-cartao {
+    max-width: 34rem;
+    perspective: 1000px;
+  }
+  /* Cartão de visita: inclina e reflete com o ponteiro (src/scripts/cenas/contato.ts). */
+  .cartao {
+    --ring: var(--coroa);
+    --mx: 78%;
+    --my: 0%;
+    position: relative;
+    padding: clamp(1.25rem, 2.4vw, 1.9rem);
+    background: var(--vazio);
+    color: var(--dia);
+    border-radius: 14px;
+    box-shadow: 0 1.8rem 3.5rem rgb(80 44 0 / 0.42);
+  }
+  .reflexo {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(26rem 18rem at var(--mx) var(--my), rgb(255 214 130 / 0.3), rgb(255 178 26 / 0.08) 50%, transparent 72%);
+    box-shadow: inset 0 0 0 1px rgb(255 233 184 / 0.35);
+    pointer-events: none;
+  }
+  .topo {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+  }
+  .topo p {
+    margin: 0;
+  }
+  .foto {
+    flex: none;
+    width: clamp(4.5rem, 7vw, 6rem);
+    height: clamp(4.5rem, 7vw, 6rem);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--noite);
+    box-shadow: 0 0 0 3px var(--sol), 0 0 2rem 0.3rem rgb(255 178 26 / 0.5);
+  }
+  .nome {
+    font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+    font-weight: 800;
+    font-stretch: 125%;
+    line-height: 1.05;
+    color: var(--coroa);
+  }
+  .cargo {
+    margin-top: 0.3rem !important;
+    font-weight: 600;
+  }
+  .aberto {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem !important;
+    font-weight: 700;
+    color: var(--sol);
+  }
+  .aberto::before {
+    content: '';
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--sol);
+  }
+  .info {
+    display: grid;
+    gap: 0.7rem 1.5rem;
+    margin: 1.4rem 0 0;
+    padding-top: 1.2rem;
+    border-top: 1px solid rgb(255 233 184 / 0.25);
+  }
+  .info dt {
+    font-size: 0.9rem;
+    color: rgb(220 233 234 / 0.78);
+  }
+  .info dd {
+    margin: 0;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 560px) {
+    .info {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* O endereço do LinkedIn cabe inteiro numa linha. */
+    .info > div:nth-child(3) {
+      grid-column: 1 / -1;
+    }
+  }
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .field {
+    display: grid;
+    gap: 0.4rem;
+  }
+  label {
+    font-weight: 700;
+  }
+  input,
+  textarea {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 2px solid var(--noite);
+    border-radius: 0;
+    background: var(--dia);
+    color: var(--noite);
+    font: inherit;
+    font-weight: 500;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--penumbra);
+    opacity: 1;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--noite);
+    outline-offset: 3px;
+  }
+  .btn {
+    justify-self: start;
+  }
+  .btn:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  .error {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-left: 8px solid var(--protuberancia);
+    background: var(--dia);
+    font-weight: 700;
+  }
+  .error[hidden] {
+    display: none;
+  }
+  .done {
+    padding: 2rem;
+    border: 2px solid var(--noite);
+    background: var(--dia);
+  }
+  .form[hidden],
+  .done[hidden] {
+    display: none;
+  }
+  .done h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.75rem;
+  }
+  .done p {
+    margin: 0 0 1.5rem;
+  }
+  @media (min-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 4.5rem;
+    }
+  }
+</style>

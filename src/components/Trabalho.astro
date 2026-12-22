@@ -1,0 +1,140 @@
+---
+// src/components/Trabalho.astro
+// Capítulo 2: o título nasce como desenho técnico, com as linhas de construção, e uma luz passa transformando o
+// traço em coisa pronta. Na segunda metade o primeiro painel (Method) cai por cima.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' }: Props = Astro.props;
+const t = pick(lang, { pt: { cap: 'Capítulo 2', titulo: ['Como', 'eu trabalho'] }, en: { cap: 'Chapter 2', titulo: ['How', 'I work'] } });
+---
+
+<section id="trabalho" class={`trilho trabalho ${lang}`} data-ponto="0.42" data-cap={t.titulo.join(' ')}>
+  <div class="palco">
+    <i class="malha" aria-hidden="true"></i>
+    <div class="seguro meio">
+      <div class="wrap">
+        <p class="cap">{t.cap}</p>
+        <div class="obra">
+          <h2 class="display cheio">{t.titulo[0]} <span>{t.titulo[1]}</span></h2>
+          <p class="display traco" aria-hidden="true">{t.titulo[0]} <span>{t.titulo[1]}</span></p>
+          {[0, 1, 2, 3].map((i) => <i class="guia" style={`--i:${i}`} aria-hidden="true"></i>)}
+          <i class="luz" aria-hidden="true"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.trabalho', () => import('../scripts/cenas/trabalho'));
+</script>
+
+<style>
+  .trabalho {
+    --pin: 185vh;
+    --traco: #7fa6b5;
+    background: var(--noite);
+  }
+  .trabalho:focus {
+    outline: none;
+  }
+  .palco {
+    background: var(--noite);
+    color: var(--coroa);
+  }
+  .malha {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(rgb(127 166 181 / 0.13) 1px, transparent 1px) 0 0 / 4rem 4rem,
+      linear-gradient(90deg, rgb(127 166 181 / 0.13) 1px, transparent 1px) 0 0 / 4rem 4rem;
+    mask-image: radial-gradient(75% 75% at 40% 50%, #000, transparent);
+  }
+  .meio {
+    position: relative;
+    display: grid;
+    align-content: center;
+    padding-block: 9rem;
+  }
+  :global(.filme) .meio {
+    padding-block: var(--header-h) 0;
+  }
+  .wrap {
+    width: 100%;
+  }
+  .obra {
+    position: relative;
+    --f: min(11.2vw, 30svh); /* "eu trabalho" tem quase 7 em de largura */
+    font-size: var(--f);
+  }
+  .display {
+    margin: 0 0 0 -0.04em;
+    font-size: 1em;
+    line-height: 0.98;
+    white-space: nowrap;
+  }
+  .display span {
+    display: block;
+  }
+  .traco,
+  .guia,
+  .luz {
+    display: none;
+  }
+  /* O miolo do traço tem a cor do fundo: esconde as emendas internas das letras da fonte variável. */
+  :global(.filme) .traco {
+    display: block;
+    position: absolute;
+    inset: 0;
+    color: var(--noite);
+    -webkit-text-stroke: 4px var(--traco);
+    paint-order: stroke fill;
+  }
+  :global(.filme) .cheio {
+    clip-path: inset(-10% 100% -20% -5%);
+  }
+  /* Linhas de construção: topo e base de cada linha do título. */
+  :global(.filme) .guia {
+    display: block;
+    position: absolute;
+    left: -50vw;
+    width: 200vw;
+    height: 1px;
+    top: calc((0.135em + 0.7em * mod(var(--i), 2)) + 0.98em * round(down, var(--i) / 2, 1));
+    background: var(--traco);
+    opacity: 0.55;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  :global(.filme) .luz {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: -0.25em;
+    bottom: -0.3em;
+    width: 4px;
+    margin-left: -2px;
+    background: linear-gradient(transparent, var(--sol) 15% 85%, transparent);
+    box-shadow: 0 0 32px 6px rgb(255 178 26 / 0.5);
+    opacity: 0;
+  }
+  .trabalho.en .obra {
+    --f: min(15vw, 32svh);
+  }
+  @media (max-width: 1023px) {
+    .trabalho.en .obra {
+      --f: min(21vw, 24svh);
+    }
+    .trabalho {
+      --pin: 170vh;
+    }
+    .obra {
+      --f: min(12.9vw, 24svh);
+    }
+    :global(.filme) .traco {
+      -webkit-text-stroke-width: 3px;
+    }
+  }
+</style>

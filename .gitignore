@@ -18,3 +18,10 @@ yarn-error.log*
 
 # build da Vercel
 .vercel/
+
+# motion: arquivos copiados pelo motion/preparar.sh
+motion/**/vendor/
+motion/projetos/telas/
+motion/projetos/index.html
+motion/**/renders/
+motion/**/.hyperframes/

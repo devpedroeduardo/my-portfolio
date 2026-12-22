@@ -1,0 +1,50 @@
+---
+// A passagem entre duas seções: a curva da lua, na cor da seção de cima, avançando sobre a de baixo.
+// Só a passagem da penumbra para o dia leva o fio de sol. Fica no topo da seção de baixo.
+interface Props {
+  from: 'vazio' | 'noite' | 'penumbra' | 'dia' | 'coroa' | 'claro' | 'sol';
+  thread?: boolean;
+}
+const { from, thread = false } = Astro.props;
+---
+
+<div class={`edge ${thread ? 'edge-thread' : ''}`} style={`--c: var(--${from})`} aria-hidden="true"><span></span></div>
+
+<style>
+  .edge {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    height: var(--edge-h);
+    overflow: clip;
+    pointer-events: none;
+  }
+  .edge span {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 124%;
+    height: 100%;
+    translate: -50% 0;
+    background: var(--c);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    transform-origin: top;
+    transform: scaleY(0.5);
+  }
+  .edge-thread span {
+    border-bottom: 6px solid var(--sol);
+  }
+
+  /* Começa alta e se achata com a rolagem. Sem suporte, fica no estado final. */
+  @supports (animation-timeline: view()) {
+    :global([data-movimento='on']) .edge span {
+      animation: achata linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 40%;
+    }
+  }
+  @keyframes achata {
+    from { transform: scaleY(1); }
+    to { transform: scaleY(0.5); }
+  }
+</style>

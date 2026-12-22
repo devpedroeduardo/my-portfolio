@@ -1,0 +1,86 @@
+---
+// src/components/Movimento.astro
+// Pausa e religa o movimento da página, que vem ligado por padrão. O botão é discreto, mas precisa existir:
+// há quem passe mal com animação.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+const t = pick(lang, {
+  pt: { ligar: 'Ver com movimento', parar: 'Parar o movimento' },
+  en: { ligar: 'Turn motion on', parar: 'Turn motion off' },
+});
+---
+
+<button type="button" class="mov mov-ligar" data-mov="1">
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" /></svg>
+  {t.ligar}
+</button>
+<button type="button" class="mov mov-parar" data-mov="0" aria-label={t.parar} title={t.parar}>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z" /></svg>
+</button>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-mov]').forEach((b) =>
+    b.addEventListener('click', () => {
+      try {
+        localStorage.setItem('movimento', b.dataset.mov!);
+      } catch {}
+      // Recarrega do começo: o filme precisa montar as cenas desde a primeira.
+      const url = new URL(location.href);
+      url.searchParams.set('movimento', b.dataset.mov!);
+      url.hash = '';
+      history.scrollRestoration = 'manual';
+      location.replace(url);
+    }),
+  );
+  // O endereço volta ao normal depois de lido, para o link compartilhado não carregar a escolha.
+  const url = new URL(location.href);
+  if (url.searchParams.has('movimento')) {
+    url.searchParams.delete('movimento');
+    history.replaceState(history.state, '', url);
+  }
+</script>
+
+<style>
+  .mov {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 40;
+    display: none;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  :global([data-movimento='off']) .mov-ligar {
+    display: inline-flex;
+    padding: 0.8rem 1.25rem;
+    background: var(--sol);
+    color: var(--noite);
+    border: 2px solid var(--noite);
+    font-weight: 700;
+  }
+  :global([data-movimento='on']) .mov-parar {
+    display: inline-flex;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: rgb(5 11 16 / 0.72);
+    color: var(--coroa);
+    border: 1px solid rgb(255 233 184 / 0.35);
+  }
+  /* No celular, à direita e menor: à esquerda cobriria o começo das linhas e os links. */
+  @media (max-width: 767px) {
+    .mov {
+      left: auto;
+      right: 0.75rem;
+      bottom: 0.75rem;
+    }
+    :global([data-movimento='on']) .mov-parar {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+</style>

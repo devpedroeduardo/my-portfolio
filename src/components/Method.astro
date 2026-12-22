@@ -1,0 +1,465 @@
+---
+// src/components/Method.astro
+// Como eu trabalho, em quatro painéis de tela cheia que se empilham girando. Cada painel tem um desenho próprio que
+// avança com a rolagem e conta a mesma coisa que a frase.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+
+const t = pick(lang, {
+  pt: {
+    label: 'Como eu trabalho',
+    panels: [
+      { id: 'no', phrase: ['Do problema', 'ao produto.'], text: 'Começo entendendo o que trava o dia a dia de alguém. Só depois escolho a tecnologia.' },
+      { id: 'camadas', phrase: ['Da tela', 'ao banco.'], text: 'React e Next.js na frente, Node.js e NestJS atrás, PostgreSQL por baixo. Cuido do caminho inteiro.' },
+      { id: 'dez', phrase: ['Pronto para', 'o pior dia.'], text: 'Dez compras na última peça: uma passa, nove são recusadas. Testo o cenário difícil antes de ele acontecer.' },
+      { id: 'obra', phrase: ['Pensar.', 'Construir.', 'Entregar.'], text: 'Combino antes o que precisa ficar pronto, construo em partes pequenas e só entrego depois de testar.' },
+    ],
+  },
+  en: {
+    label: 'How I work',
+    panels: [
+      { id: 'no', phrase: ['From problem', 'to product.'], text: 'I start by understanding what slows someone down. Only then do I pick the technology.' },
+      { id: 'camadas', phrase: ['From screen', 'to database.'], text: 'React and Next.js up front, Node.js and NestJS behind, PostgreSQL underneath. I own the whole path.' },
+      { id: 'dez', phrase: ['Ready for', 'the worst day.'], text: 'Ten orders for the last item: one goes through, nine are refused. I test the hard case before it happens.' },
+      { id: 'obra', phrase: ['Think.', 'Build.', 'Ship.'], text: 'We agree on what done means, I build in small steps, and I only ship after testing.' },
+    ],
+  },
+});
+
+// Painel 1: uma linha só. Ela começa embolada e, com a rolagem, corre até virar o contorno de um produto.
+const no = Array.from({ length: 220 }, (_, i) => {
+  const a = (i / 219) * Math.PI * 2;
+  return [650 + 285 * Math.sin(a * 5 + 0.6) * (0.72 + 0.28 * Math.cos(a * 3)), 500 + 270 * Math.sin(a * 7) * (0.74 + 0.26 * Math.sin(a * 2 + 1))];
+});
+const canto = (cx: number, cy: number, r: number, de: number) =>
+  Array.from({ length: 9 }, (_, i) => { const a = ((de + (i * 90) / 8) * Math.PI) / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+const janela = [[350, 500], [350, 290], ...canto(394, 264, 44, 180), ...canto(906, 264, 44, 270), ...canto(906, 736, 44, 0), ...canto(394, 736, 44, 90), [350, 500]];
+const mede = (ps: number[][]) => ps.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - ps[i][0], p[1] - ps[i][1]), 0);
+const lenNo = mede([...no, janela[0]]), lenJanela = mede(janela);
+const fio = 'M' + [...no, ...janela].map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');
+
+// Painel 2: três planos em isométrica. A matriz põe um desenho plano deitado sobre cada camada.
+const camadas = [
+  { y: 268, nome: 'React, Next.js' },
+  { y: 520, nome: 'Node.js, NestJS' },
+  { y: 772, nome: 'PostgreSQL' },
+];
+
+// Painel 3: dez compras em volta da peça. A primeira vem da esquerda e é a que passa.
+const back = [0, 190, 300, 150, 250, 210, 330, 170, 280, 230];
+const buyers = back.map((volta, i) => ({ angle: 180 + i * 36, volta }));
+
+// Painel 4: o sol riscado, montado em doze cunhas e aceso.
+const CX = 690, R = 300;
+const polar = (r: number, deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return [CX + r * Math.cos(a), 500 + r * Math.sin(a)].map((n) => n.toFixed(1));
+};
+const cunhas = Array.from({ length: 12 }, (_, i) => {
+  const [a, b] = [i * 30 + 1.1, (i + 1) * 30 - 1.1];
+  const [x1, y1] = polar(R, a), [x2, y2] = polar(R, b), [x3, y3] = polar(74, b - 3), [x4, y4] = polar(74, a + 3);
+  return { d: `M${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}L${x3} ${y3}A74 74 0 0 0 ${x4} ${y4}z`, ang: i * 30 + 15 };
+});
+---
+
+<section class={`method ${lang}`} aria-label={t.label}>
+  {t.panels.map((p, i) => (
+    <>
+      <i class="mark" style={`--n:${i}`} aria-hidden="true"></i>
+      <div class={`panel p-${p.id} ${p.id === 'obra' ? '' : 'on-light'}`} data-panel>
+        <div class="face">
+          <div class="art" aria-hidden="true">
+            {p.id === 'no' && (
+              <svg viewBox="0 0 1000 1000">
+                <g class="miolo">
+                  <rect x="350" y="220" width="600" height="560" rx="44" class="papel" />
+                  <path d="M350 330V264a44 44 0 0 1 44-44H906a44 44 0 0 1 44 44v66z" class="topo" />
+                  <g class="bolas"><circle cx="410" cy="276" r="15" /><circle cx="456" cy="276" r="15" /><circle cx="502" cy="276" r="15" /></g>
+                  <rect x="400" y="380" width="230" height="200" rx="16" class="peca foto" />
+                  <circle cx="515" cy="480" r="52" class="peca solzinho" />
+                  <rect x="670" y="386" width="226" height="34" rx="17" class="peca texto" />
+                  <rect x="670" y="446" width="180" height="22" rx="11" class="peca texto" />
+                  <rect x="670" y="490" width="206" height="22" rx="11" class="peca texto" />
+                  <rect x="400" y="634" width="496" height="92" rx="46" class="peca botao" />
+                  <path d="M612 680l28 28 52-56" pathLength="1" class="certo" />
+                </g>
+                <path d={fio} class="novelo" stroke-dasharray={`${lenJanela.toFixed(0)} 99999`} stroke-dashoffset={(-lenNo).toFixed(0)} data-no={lenNo.toFixed(0)} data-janela={lenJanela.toFixed(0)} />
+              </svg>
+            )}
+            {p.id === 'camadas' && (
+              <svg viewBox="0 0 1000 1000">
+                {[...camadas].reverse().map((c, n) => (
+                  <g class="camada" data-n={2 - n} data-y={c.y}>
+                    {n === 0 ? (
+                      <g transform={`translate(640 ${c.y})`}>
+                        <path d="M-300 -20v110c0 90 134 158 300 158s300-68 300-158v-110z" class="lado" />
+                        <path d="M-300 40c0 90 134 158 300 158s300-68 300-158" class="risco" />
+                        <ellipse cx="0" cy="-20" rx="300" ry="158" class="plano" />
+                      </g>
+                    ) : (
+                      <g transform={`translate(640 ${c.y})`}>
+                        <path d="M-300 0L0 173L300 0v44L0 217L-300 44z" class="lado" />
+                        <path d="M-300 0L0 -173L300 0L0 173z" class="plano" />
+                      </g>
+                    )}
+                    <g transform={`matrix(.866 .5 -.866 .5 640 ${n === 0 ? c.y - 20 : c.y})`}>
+                      {n === 2 && (<><rect x="-146" y="-146" width="292" height="40" rx="8" class="det" /><rect x="-146" y="58" width="130" height="86" rx="8" class="det" /><rect x="14" y="58" width="132" height="86" rx="8" class="det ouro" /></>)}
+                      {n === 1 && (<>{[-120, -72, 76, 124].map((v) => <Fragment><circle cx="-128" cy={v} r="11" class="det ouro" /><rect x="-100" y={v - 7} width="236" height="14" rx="7" class="det" /></Fragment>)}</>)}
+                      <text x="0" y={n === 2 ? 0 : n === 1 ? 22 : 20} class="c-nome">{c.nome}</text>
+                    </g>
+                  </g>
+                ))}
+                <line x1="640" y1="60" x2="640" y2="60" class="raio" />
+                <circle cx="640" cy="60" r="30" class="pulso" />
+              </svg>
+            )}
+            {p.id === 'dez' && (
+              <svg viewBox="0 0 1000 1000">
+                <circle cx="710" cy="500" r="235" class="wave" />
+                <circle cx="710" cy="500" r="235" class="piece" />
+                {buyers.map((b, n) => (
+                  <g transform={`rotate(${b.angle} 710 500)`}>
+                    <g class={`buyer ${n === 0 ? 'wins' : ''}`} style={`--volta:${b.volta}px`}>
+                      <path d="M978 470L1400 494v12L978 530z" class="tail" />
+                      <circle cx="978" cy="500" r="30" class="dot" />
+                      <circle cx="978" cy="500" r="25" class="hollow" />
+                    </g>
+                  </g>
+                ))}
+                <circle cx="710" cy="500" r="104" class="sold" />
+              </svg>
+            )}
+            {p.id === 'obra' && (
+              <svg viewBox="0 0 1000 1000">
+                <defs>
+                  <radialGradient id="coroa-obra" gradientUnits="userSpaceOnUse" cx={CX} cy="500" r="520">
+                    <stop offset="0.55" stop-color="#ffe9b8" stop-opacity="0.85" />
+                    <stop offset="0.66" stop-color="#ffb21a" stop-opacity="0.34" />
+                    <stop offset="1" stop-color="#ffb21a" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <circle cx={CX} cy="500" r="520" class="corona" fill="url(#coroa-obra)" />
+                <g class="planta">
+                  <path d={`M${CX - 420} 500H${CX + 420}M${CX} 80V920M${CX - 297} 203L${CX + 297} 797M${CX + 297} 203L${CX - 297} 797`} pathLength="1" />
+                  <circle cx={CX} cy="500" r="74" pathLength="1" />
+                  <circle cx={CX} cy="500" r={R} pathLength="1" />
+                  <circle cx={CX} cy="500" r="372" pathLength="1" />
+                </g>
+                {cunhas.map((c) => <path d={c.d} class="cunha" data-ang={c.ang} />)}
+                <circle cx={CX} cy="500" r={R + 2} class="aceso" />
+              </svg>
+            )}
+          </div>
+
+          <i class="penumbra" aria-hidden="true"></i>
+          <div class="wrap copy">
+            <h3 class="display phrase">{p.phrase.map((ln, k) => <Fragment>{k > 0 && ' '}<span class="ln">{ln}</span></Fragment>)}</h3>
+            <p class="text">{p.text}</p>
+          </div>
+        </div>
+      </div>
+    </>
+  ))}
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.method', () => import('../scripts/cenas/metodo'));
+</script>
+
+<style>
+  .method {
+    position: relative;
+    overflow: clip;
+    background: var(--noite);
+    --rest-p: 7vh; /* pausa entre um painel e o próximo */
+    --rest-last: 14vh;
+  }
+  .mark {
+    display: none;
+  }
+  .face {
+    position: relative;
+    display: flex;
+    min-height: 100svh;
+    overflow: clip;
+    padding-top: var(--header-h);
+    background: var(--bg);
+    color: var(--fg, var(--noite));
+  }
+  .p-no { --bg: var(--sol); }
+  .p-camadas { --bg: var(--claro); }
+  .p-dez { --bg: var(--protuberancia); }
+  .p-obra { --bg: var(--noite); --fg: var(--coroa); }
+
+  .copy {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: clamp(1rem, 4svh, 3rem);
+  }
+  .phrase {
+    margin: 0;
+    font-size: min(clamp(min(2.9rem, 11.6vw), 6.4vw, 8.2rem), 15svh);
+    line-height: 0.95; /* com 0.9 o g de uma linha encosta na de baixo */
+    text-wrap: wrap;
+  }
+  @media (min-width: 1024px) {
+    .en .phrase {
+      font-size: min(5.7vw, 7.2rem, 15svh);
+    }
+  }
+  .ln {
+    display: block;
+  }
+  /* Tela baixa: quatro linhas ainda cabem com o texto e o link. */
+  @media (max-height: 639px) and (min-width: 768px) {
+    .phrase {
+      font-size: min(9.5vw, 14svh);
+    }
+  }
+  .text {
+    margin: clamp(0.9rem, 3.5svh, 2.25rem) 0 0;
+    max-width: 34ch;
+    font-size: clamp(1.15rem, 1.75vw, 1.6rem);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .p-obra .text {
+    color: var(--dia);
+  }
+  /* Noite sobre protuberancia tem contraste 4.2: só a partir de 24px. */
+  .p-dez .text {
+    font-size: clamp(1.5rem, 1.75vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  /* Desenho: no celular embaixo do texto; no desktop, altura toda. Sempre sangra pela direita. */
+  .art {
+    --s: min(130vw, (100svh - 24rem) * 1.2);
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    right: calc(var(--s) * -0.14);
+    bottom: calc(var(--s) * -0.13);
+    pointer-events: none;
+  }
+  .art svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .art text {
+    font-family: inherit;
+    font-weight: 800;
+    font-stretch: 112%;
+  }
+  /* O desenho vai para o lado também no celular deitado, onde não sobra altura embaixo do texto. */
+  @media (min-width: 1024px), (min-width: 640px) and (max-height: 599px) {
+    .copy {
+      align-self: center;
+    }
+    .art {
+      --s: min(112svh, 64vw);
+      right: calc(var(--s) * -0.1);
+      top: calc(50% + var(--header-h) / 2);
+      bottom: auto;
+      translate: 0 -50%;
+    }
+  }
+
+  @media (min-width: 1600px) {
+    .art {
+      right: calc(var(--s) * -0.16);
+    }
+  }
+  /* O produto e as camadas aparecem inteiros. */
+  @media (min-width: 1024px) {
+    .p-no .art,
+    .p-camadas .art {
+      --s: min(80svh, 46vw);
+      right: 0;
+    }
+  }
+
+  /* 1. O nó se desenrola e vira o contorno de um produto. */
+  .novelo {
+    fill: none;
+    stroke: var(--noite);
+    stroke-width: 17;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .papel,
+  .solzinho {
+    fill: var(--claro);
+  }
+  .topo,
+  .foto,
+  .botao {
+    fill: var(--noite);
+  }
+  .bolas,
+  .solzinho {
+    fill: var(--sol);
+  }
+  .texto {
+    fill: #9db4bd;
+  }
+  .certo {
+    fill: none;
+    stroke: var(--sol);
+    stroke-width: 17;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* 2. As três camadas: a luz desce da tela ao banco e volta. */
+  .plano {
+    fill: var(--noite);
+    stroke: var(--claro);
+    stroke-width: 5;
+  }
+  .lado {
+    fill: #071a26;
+  }
+  .risco {
+    fill: none;
+    stroke: #2a566a;
+    stroke-width: 6;
+  }
+  .det {
+    fill: #2a566a;
+  }
+  .det.ouro {
+    fill: var(--sol);
+  }
+  .art .c-nome {
+    fill: var(--coroa);
+    font-size: 37px;
+    font-weight: 750;
+    text-anchor: middle;
+  }
+  .raio {
+    stroke: var(--sol);
+    stroke-width: 12;
+  }
+  .pulso {
+    fill: var(--sol);
+    stroke: var(--noite);
+    stroke-width: 7;
+  }
+
+  /* 3. Dez compras correm para a peça; uma entra, nove voltam. */
+  .piece {
+    fill: var(--noite);
+  }
+  .wave {
+    fill: none;
+    stroke: var(--noite);
+    stroke-width: 8;
+    opacity: 0;
+    transform-origin: 710px 500px;
+  }
+  .dot,
+  .tail {
+    fill: var(--coroa);
+    opacity: 0;
+  }
+  .hollow {
+    fill: none;
+    stroke: var(--coroa);
+    stroke-width: 10;
+  }
+  .buyer {
+    translate: var(--volta) 0;
+  }
+  .wins {
+    opacity: 0;
+  }
+  .sold {
+    fill: var(--sol);
+    transform-origin: 710px 500px;
+  }
+
+  /* 4. O risco, as peças e a luz. */
+  .planta {
+    fill: none;
+    stroke: #6f97a6;
+    stroke-width: 3;
+  }
+  .cunha {
+    fill: var(--sol);
+    stroke: var(--noite);
+    stroke-width: 3;
+  }
+  .aceso {
+    fill: var(--sol);
+  }
+
+  @media (max-width: 1023px) {
+    .method {
+      --rest-p: 4vh;
+      --rest-last: 6vh;
+    }
+  }
+  .penumbra {
+    display: none;
+  }
+
+  /* No filme: os painéis se empilham. O movimento está em src/scripts/cenas/metodo.ts. */
+  :global(.filme) .method {
+    z-index: 3;
+    margin-top: -100lvh;
+    padding-bottom: var(--rest-last);
+    background: none;
+    pointer-events: none;
+  }
+  :global(.filme) .mark {
+    display: block;
+    position: absolute;
+    top: calc(var(--n) * (100lvh + var(--rest-p)));
+    left: 0;
+    width: 1px;
+    height: 100lvh;
+    visibility: hidden;
+  }
+  :global(.filme) .panel {
+    position: sticky;
+    top: 0;
+    height: 100lvh;
+    pointer-events: auto;
+    transform-origin: 0 100%;
+  }
+  :global(.filme) .panel + .mark + .panel {
+    margin-top: var(--rest-p);
+  }
+  :global(.filme) .p-camadas,
+  :global(.filme) .p-obra {
+    transform-origin: 100% 100%;
+  }
+  :global(.filme) .face {
+    height: 100%;
+    transform-origin: 50% 40%;
+  }
+  :global(.filme) .panel::before {
+    content: '';
+    position: absolute;
+    inset: -2rem 0 auto;
+    height: 2rem;
+    background: linear-gradient(to top, rgb(5 11 16 / 0.3), transparent);
+  }
+  /* O painel de trás escurece enquanto o próximo cai por cima. */
+  :global(.filme) .penumbra {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--vazio);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

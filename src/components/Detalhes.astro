@@ -1,0 +1,118 @@
+---
+// src/components/Detalhes.astro
+// O que atravessa a página: abertura, íris dos saltos do menu, fio de progresso, cursor de luz e grão.
+// Tudo decorativo e fora da árvore de acessibilidade. Sem o filme, nada disto aparece.
+---
+
+<div class="abertura" aria-hidden="true"><i class="aro-a"></i></div>
+<div class="iris-salto" aria-hidden="true"></div>
+<div class="fio" aria-hidden="true"></div>
+<div class="luz-cursor" aria-hidden="true"></div>
+<div class="grao" aria-hidden="true"></div>
+
+<script>
+  import detalhes from '../scripts/detalhes';
+  detalhes();
+</script>
+
+<style is:global>
+  @property --furo {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+  }
+  @property --volta {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  .abertura,
+  .iris-salto,
+  .fio,
+  .luz-cursor,
+  .grao {
+    display: none;
+    position: fixed;
+    pointer-events: none;
+  }
+
+  /* Abertura (só CSS, até 1 s): o fio de ouro contorna o disco e ele abre. O texto já está na página por baixo. */
+  .filme .abertura {
+    display: block;
+    inset: 0;
+    z-index: 60;
+    background: #050b10;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--furo), #000 calc(var(--furo) + 1px));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--furo), #000 calc(var(--furo) + 1px));
+    animation:
+      abre-disco 0.45s 0.45s cubic-bezier(0.6, 0, 0.8, 0.4) both,
+      some 0.01s 0.92s both;
+  }
+  .aro-a {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 34vmin;
+    height: 34vmin;
+    border-radius: 50%;
+    background: conic-gradient(from -90deg, #ffb21a, #fff1cf var(--volta), transparent var(--volta));
+    -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    mask-image: radial-gradient(closest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+    animation:
+      da-volta 0.45s ease-in-out both,
+      cresce 0.45s 0.45s cubic-bezier(0.6, 0, 0.8, 0.4) both;
+  }
+  @keyframes da-volta {
+    to { --volta: 360deg; }
+  }
+  @keyframes abre-disco {
+    from { --furo: 0px; }
+    to { --furo: 75vmax; }
+  }
+  @keyframes cresce {
+    from { transform: scale(1); }
+    to { transform: scale(4.6); opacity: 0; }
+  }
+  @keyframes some {
+    to { visibility: hidden; }
+  }
+
+  /* Íris: fecha, troca de lugar no escuro e abre. Fica abaixo do menu, que nunca some. */
+  .iris-salto.ativa {
+    display: block;
+    inset: 0;
+    z-index: 45;
+    background: #050b10;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--furo), #fff calc(var(--furo) + 1px));
+    mask-image: radial-gradient(circle at 50% 50%, transparent var(--furo), #fff calc(var(--furo) + 1px));
+  }
+
+  .filme .fio {
+    display: block;
+    inset: 0 0 auto 0;
+    z-index: 55;
+    height: 3px;
+    background: linear-gradient(to right, #ffb21a 70%, #fff1cf);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+  }
+
+  .filme .luz-cursor.viva {
+    display: block;
+    left: -11rem;
+    top: -11rem;
+    z-index: 40;
+    width: 22rem;
+    height: 22rem;
+    background: radial-gradient(closest-side, rgb(255 214 130 / 0.17), rgb(255 178 26 / 0.06) 45%, transparent);
+    mix-blend-mode: screen;
+  }
+
+  .filme .grao {
+    display: block;
+    inset: 0;
+    z-index: 41;
+    opacity: 0.055;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -.2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+</style>

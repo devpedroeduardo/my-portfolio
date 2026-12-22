@@ -1,0 +1,154 @@
+---
+// src/components/Ia.astro
+// Capítulo 4: um núcleo de luz e pontos em volta. Começam soltos, entram em formação, convergem e viram uma
+// peça só. Desenho em src/scripts/orbitas-gl.ts; parado, sem JS ou sem WebGL, fica a formação em SVG.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+const t = pick(lang, {
+  pt: { cap: 'Capítulo 4', titulo: 'Engenharia de IA', sub: 'e orquestração', frases: ['Eu defino o rumo.', 'A IA acelera a construção.', 'Nada vai ao ar sem a minha revisão.'] },
+  en: { cap: 'Chapter 4', titulo: 'AI engineering', sub: 'and orchestration', frases: ['I set the direction.', 'AI speeds up the build.', 'Nothing ships without my review.'] },
+});
+
+// Formação parada: seis órbitas iguais em volta do núcleo, com pontos em passos regulares.
+const orbitas = Array.from({ length: 6 }, (_, k) => {
+  const r = 150 + k * 66;
+  return { r, ry: r * 0.42, giro: k * 30 + 12, pontos: Array.from({ length: 7 + k }, (_, i) => { const a = (i / (7 + k)) * Math.PI * 2; return [r * Math.cos(a), r * 0.42 * Math.sin(a)].map((n) => n.toFixed(1)); }) };
+});
+---
+
+<section id="ia" class="trilho ia" data-ponto="0.03" data-cap={t.titulo}>
+  <div class="palco">
+    <svg class="parada" viewBox="-520 -520 1040 1040" aria-hidden="true">
+      <defs><radialGradient id="nucleo"><stop offset="0" stop-color="#fffaf0" /><stop offset="0.16" stop-color="#ffe9b8" /><stop offset="0.3" stop-color="#ffb21a" stop-opacity="0.55" /><stop offset="1" stop-color="#ffb21a" stop-opacity="0" /></radialGradient></defs>
+      <circle r="230" fill="url(#nucleo)" />
+      {orbitas.map((o) => (
+        <g transform={`rotate(${o.giro})`}>
+          <ellipse rx={o.r} ry={o.ry} fill="none" stroke="#ffb21a" stroke-opacity="0.34" stroke-width="2" />
+          {o.pontos.map(([x, y]) => <circle cx={x} cy={y} r="5.5" fill="#ffe9b8" />)}
+        </g>
+      ))}
+    </svg>
+    <canvas aria-hidden="true"></canvas>
+    <div class="seguro">
+      <div class="titulo">
+        <p class="cap">{t.cap}</p>
+        <h2 class="display">{t.titulo}</h2>
+        <p class="sub">{t.sub}</p>
+      </div>
+      <div class="frases">{t.frases.map((f) => <p class="frase display">{f}</p>)}</div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.ia', () => import('../scripts/cenas/ia'));
+</script>
+
+<style>
+  .ia {
+    --pin: 250vh;
+    z-index: 2;
+    background: var(--vazio);
+  }
+  .ia:focus {
+    outline: none;
+  }
+  .palco {
+    background: var(--vazio);
+    color: var(--coroa);
+    text-align: center;
+  }
+  .parada {
+    display: block;
+    width: min(92vw, 44rem);
+    margin: 0 auto;
+    padding-top: 5rem;
+  }
+  canvas {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .titulo {
+    padding: 3rem 1.25rem 2rem;
+  }
+  h2 {
+    margin: 0;
+    font-size: min(9.6vw, 23svh);
+    line-height: 0.98;
+  }
+  .sub {
+    margin: 0.3em 0 0;
+    font-size: clamp(1.5rem, 3.4vw, 4rem);
+    font-weight: 500;
+    font-stretch: 112%;
+    line-height: 1.1;
+    color: var(--dia);
+  }
+  .frases {
+    display: grid;
+    gap: 1rem;
+    padding: 0 1.25rem 6rem;
+  }
+  .frase {
+    margin: 0;
+    font-size: min(clamp(1.7rem, 3.9vw, 4.7rem), 9svh);
+    line-height: 1.04;
+  }
+
+  :global(.filme) .parada {
+    display: none;
+  }
+  :global(.filme .semgl) .parada {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 44%;
+    width: min(92vw, 74svh);
+    padding: 0;
+    translate: -50% -50%;
+  }
+  :global(.filme) canvas {
+    display: block;
+  }
+  :global(.filme) .titulo {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    padding: var(--header-h) 1.25rem 0;
+  }
+  :global(.filme) .frases {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 11svh;
+    padding: 0 1.25rem;
+    align-items: end;
+  }
+  :global(.filme) .frase {
+    grid-area: 1 / 1;
+    opacity: 0; /* uma por vez: quem acende é a cena */
+  }
+  @media (max-width: 1023px) {
+    .ia {
+      --pin: 160vh;
+    }
+    h2 {
+      font-size: 12vw;
+      text-wrap: balance;
+    }
+    :global(.filme) .frase {
+      font-size: min(9vw, 7svh);
+    }
+    :global(.filme) .frases {
+      bottom: 13svh;
+    }
+  }
+</style>

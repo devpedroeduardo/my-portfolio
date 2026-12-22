@@ -1,271 +1,250 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --white: #ffffff;
-  --white-icon: rgba(255, 255, 255, 0.9);
-  --max-width: 1400px;
+  --vazio: #050b10; /* fundo das cenas */
+  --vazio-2: #0a151d; /* superfícies */
+  --noite: #0e2a3b;
+  --penumbra: #1b4557;
+  --dia: #dce9ea;
+  --claro: #f6fbfb;
+  --coroa: #ffe9b8;
+  --sol: #ffb21a;
+  --protuberancia: #f0532d;
+  --ring: var(--sol);
+  --header-h: 4rem;
+  --edge-h: clamp(3.5rem, 7vw, 6.5rem);
+  --rest: clamp(5rem, 10vw, 9rem);
+}
+
+/* Seções claras (dia e sol) usam o anel de foco escuro. */
+.on-light {
+  --ring: var(--noite);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
   -webkit-tap-highlight-color: transparent;
+  background: var(--vazio);
+}
+/* Em 1920 a página inteira cresce junto, em vez de ficar pequena no meio. */
+@media (min-width: 1600px) and (min-height: 850px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+/* Com o Lenis ligado, a rolagem suave é dele. */
+html.filme {
+  scroll-behavior: auto;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis-stopped {
+  overflow: clip;
+}
+
+html:not([data-movimento='on']) {
+  scroll-behavior: auto;
 }
 
 body {
-  font-family: system-ui, -apple-system, sans-serif;
-  overflow-x: hidden;
+  background: var(--vazio);
+  color: var(--dia);
+  font-weight: 420;
+  line-height: 1.6;
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
-
-@media (max-width: 640px) {
-  html {
-    font-size: 14px;
-  }
+/* O espaço da Archivo é estreito e as palavras parecem coladas em tamanho pequeno. Em cada elemento, para o em ser o dele. */
+body :where(*) {
+  word-spacing: 0.08em;
+}
+body :is(.display, .display *) {
+  word-spacing: normal;
 }
 
-@media (min-width: 641px) and (max-width: 1024px) {
-  html {
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 1025px) {
-  html {
-    font-size: 16px;
-  }
+::selection {
+  background: var(--sol);
+  color: var(--noite);
 }
 
 :focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
 }
 
-
-@media (max-width: 640px) {
-  p, li {
-    line-height: 1.6;
-  }
+/* Cena presa: o trilho é mais alto que a tela e o palco fica parado dentro dele.
+   --pin é quanto a cena dura em rolagem; --sobre é quanto ela começa por cima (ou por baixo) da anterior.
+   O palco usa a tela grande (lvh), para não abrir fresta quando a barra do celular some; .seguro é a parte sempre visível. */
+.trilho {
+  position: relative;
+}
+.palco {
+  position: relative;
+  overflow: clip;
+}
+.filme .trilho {
+  height: calc(100lvh + var(--pin, 100vh));
+  margin-top: calc(var(--sobre, 0vh) * -1);
+}
+.filme .palco {
+  position: sticky;
+  top: 0;
+  height: 100lvh;
+}
+/* Máscara dos títulos (src/scripts/cenas/titulos.ts). */
+.palavra {
+  display: inline-block;
+  overflow: clip;
+  overflow-clip-margin: 0.06em;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.palavra > span {
+  display: inline-block;
+}
+/* Entra no lugar, por cima da cena anterior: até a vez dela, não aparece nem recebe clique. */
+.filme .entra {
+  pointer-events: none;
+}
+.filme .entra .palco {
+  opacity: 0;
+  pointer-events: none;
+}
+.filme .seguro {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100svh;
 }
 
-::-webkit-scrollbar { 
-  width: 8px; 
+@layer components {
+  /* Títulos: Archivo expandida, peso 800, entrelinha 0.95. */
+  .display {
+    font-stretch: 125%;
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  /* "Capítulo n", acima do título de cada capítulo. */
+  .cap {
+    display: block;
+    margin: 0 0 0.9em;
+    font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+    font-weight: 650;
+    font-stretch: 105%;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+  .h2 {
+    font-size: clamp(2rem, 4.2vw, 3.5rem);
+  }
+  @media (min-width: 768px) {
+    /* A quebra de linha não muda quando o título abre: cada linha é fixa. */
+    .h2 {
+      white-space: nowrap;
+    }
+    .h2 .ln {
+      display: block;
+    }
+  }
+  /* Seção: fundo só dela; a curva (SectionEdge) fica no topo, o respiro conta depois dela. */
+  .sec {
+    position: relative;
+    overflow: clip;
+    padding-block: calc(var(--edge-h) + var(--rest)) var(--rest);
+    scroll-margin-top: calc((var(--edge-h) + var(--rest) - 2rem) * -1);
+  }
+  .measure {
+    max-inline-size: 68ch;
+  }
+  .wrap {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* Botões em pílula. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.6rem;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .btn:active,
+  .btn:active svg,
+  .film-toggle:active,
+  .m-close:active,
+  summary:active {
+    transform: scale(0.97);
+  }
+  .btn svg {
+    transition: transform 0.2s;
+  }
+  .btn:hover svg.arrow {
+    transform: translateX(4px);
+  }
+  .btn-sol {
+    background: var(--sol);
+    color: var(--noite);
+  }
+  .btn-sol:hover {
+    background: var(--coroa);
+  }
+  .btn-line {
+    border-color: var(--coroa);
+    color: var(--coroa);
+  }
+  .btn-line:hover {
+    background: var(--coroa);
+    color: var(--noite);
+  }
+  .btn-noite {
+    background: var(--noite);
+    color: var(--coroa);
+  }
+  .btn-noite:hover {
+    background: var(--penumbra);
+  }
+  .btn-line-noite {
+    border-color: var(--noite);
+    color: var(--noite);
+  }
+  .btn-line-noite:hover {
+    background: var(--noite);
+    color: var(--dia);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  .link:hover {
+    text-decoration-color: var(--sol);
+  }
+  .on-light .link:hover {
+    text-decoration-color: var(--penumbra);
+  }
+  .link svg {
+    transition: transform 0.2s;
+  }
+  .link:hover svg {
+    transform: translate(2px, -2px);
+  }
 }
-
-::-webkit-scrollbar-track { 
-  background: #161b22; 
-}
-
-::-webkit-scrollbar-thumb { 
-  background: #21262d; 
-  border-radius: 4px; 
-}
-
-::-webkit-scrollbar-thumb:hover { 
-  background: #30363d; 
-}
-
-.container-responsive {
-  width: 100%;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  max-width: var(--max-width);
-}
-
-@media (min-width: 640px) {
-  .container-responsive {
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .container-responsive {
-    padding-left: 2rem;
-    padding-right: 2rem;
-  }
-}
-
-a, button {
-  transition: all 0.2s ease;
-}
-
-a:focus-visible, button:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 2px;
-  border-radius: 0.25rem;
-}
-
-@media (hover: none) {
-  a:active, button:active {
-    opacity: 0.7;
-  }
-}
-
-  /* Particles */
-  .particle {
-    position: absolute;
-    width: 2px;
-    height: 2px;
-    background: rgba(96, 165, 250, 0.8);
-    border-radius: 50%;
-    box-shadow: 0 0 10px rgba(96, 165, 250, 0.8);
-  }
-
-  .particle-1 {
-    top: 20%;
-    left: 10%;
-    animation: float-particle 8s ease-in-out infinite;
-  }
-
-  .particle-2 {
-    top: 60%;
-    right: 15%;
-    animation: float-particle 10s ease-in-out infinite 2s;
-  }
-
-  .particle-3 {
-    bottom: 30%;
-    left: 20%;
-    animation: float-particle 12s ease-in-out infinite 4s;
-  }
-
-  @keyframes float-particle {
-    0%, 100% {
-      transform: translate(0, 0);
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 1;
-    }
-    50% {
-      transform: translate(100px, -100px);
-    }
-  }
-
-  @keyframes fade-in-up {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes float-slow {
-    0%, 100% {
-      transform: translate(0, 0);
-    }
-    50% {
-      transform: translate(30px, -30px);
-    }
-  }
-
-  @keyframes float-slower {
-    0%, 100% {
-      transform: translate(0, 0);
-    }
-    50% {
-      transform: translate(-40px, 40px);
-    }
-  }
-
-  @keyframes scroll {
-    0% {
-      transform: translateY(0);
-      opacity: 0;
-    }
-    50% {
-      opacity: 1;
-    }
-    100% {
-      transform: translateY(20px);
-      opacity: 0;
-    }
-  }
-
-  .animate-fade-in-up {
-    animation: fade-in-up 0.8s ease-out forwards;
-  }
-
-  .animate-float-slow {
-    animation: float-slow 15s ease-in-out infinite;
-  }
-
-  .animate-float-slower {
-    animation: float-slower 20s ease-in-out infinite;
-  }
-
-  .animate-scroll {
-    animation: scroll 2s ease-in-out infinite;
-  }
-
-  @media (max-width: 640px) {
-    .particle {
-      display: none;
-    }
-    
-    h1 {
-      font-size: 2.25rem;
-      line-height: 1.2;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
-  @keyframes wave {
-    0%, 100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @keyframes shimmer {
-    0% {
-      transform: translateX(-100%);
-    }
-    100% {
-      transform: translateX(100%);
-    }
-  }
-
-  .animate-wave {
-    animation: wave 1s ease-in-out;
-  }
-
-  .animate-slide-up {
-    animation: slide-up 0.5s ease-out forwards;
-  }
-
-  .animate-shimmer {
-    animation: shimmer 2s infinite;
-  }

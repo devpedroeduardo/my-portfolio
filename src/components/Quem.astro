@@ -1,0 +1,79 @@
+---
+// src/components/Quem.astro
+// Capítulo 1: a cortina é o próprio sol que escapou do eclipse. A lua atravessa o título e, por onde ela passa,
+// as cores se invertem; depois ela cresce e vira a noite da seção seguinte, que conta quem é o Pedro.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+const t = pick(lang, { pt: { cap: 'Capítulo 1', titulo: ['Quem', 'eu sou'] }, en: { cap: 'Chapter 1', titulo: ['Who', 'I am'] } });
+---
+
+<section id="quem" class="trilho quem entra on-light" data-ponto="0.27" data-cap={t.titulo.join(' ')}>
+  <div class="palco">
+    <div class="camada"><div class="seguro meio"><div class="wrap bloco"><p class="cap">{t.cap}</p><h2 class="display">{t.titulo[0]} <span>{t.titulo[1]}</span></h2></div></div></div>
+    <div class="camada lua" aria-hidden="true"><div class="seguro meio"><div class="wrap bloco"><p class="cap">{t.cap}</p><p class="display">{t.titulo[0]} <span>{t.titulo[1]}</span></p></div></div></div>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.quem', () => import('../scripts/cenas/quem'));
+</script>
+
+<style>
+  .quem {
+    --pin: 98vh;
+    --sobre: 100lvh;
+    z-index: 3;
+  }
+  .quem:focus {
+    outline: none;
+  }
+  .palco {
+    background: var(--sol);
+    color: var(--noite);
+  }
+  .meio {
+    display: grid;
+    align-content: center;
+    padding-block: 9rem;
+  }
+  .display {
+    margin: 0;
+    margin-left: -0.05em; /* a curva do Q encosta na margem do menu */
+    font-size: min(15.5vw, 34svh);
+    line-height: 0.92;
+    white-space: nowrap;
+  }
+  .display span {
+    display: block;
+  }
+  .bloco {
+    width: 100%;
+  }
+  .lua {
+    display: none;
+  }
+  :global(.filme) .camada {
+    position: absolute;
+    inset: 0;
+  }
+  :global(.filme) .meio {
+    padding-block: var(--header-h) 0;
+  }
+  :global(.filme) .lua {
+    display: block;
+    background: var(--vazio);
+    color: var(--coroa);
+    clip-path: circle(0 at 0 50%);
+  }
+  @media (max-width: 1023px) {
+    .quem {
+      --pin: 86vh;
+    }
+    .display {
+      font-size: min(23vw, 24svh);
+    }
+  }
+</style>

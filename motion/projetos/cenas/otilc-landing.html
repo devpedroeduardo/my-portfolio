@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280, height=800" />
+<script src="../vendor/gsap.min.js"></script>
+<style>
+  body { margin: 0; }
+  #root { position: relative; width: 1280px; height: 800px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #b3b9bc, #6d7478 78%); }
+  #palco { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; transform: scale(1); transform-origin: 0 0; perspective: 1500px; }
+  #giro, #mundo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; }
+  #mundo { left: 0; top: 0; }
+  .tela { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+  .vidro { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; box-shadow: 0 60px 110px rgba(0, 0, 0, .42); }
+  .vidro img { display: block; width: 100%; height: 100%; }
+  .brilho { position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18) 50%, transparent); }
+  .furo { position: absolute; transform: translateZ(0.2px); }
+  .peca { position: absolute; background-repeat: no-repeat; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="otilc-landing" data-start="0" data-duration="10" data-width="1280" data-height="800" data-fps="60">
+  <div id="palco">
+    <div id="giro">
+      <div id="mundo">
+        <div class="tela" style="width:1180px;height:737.5px;margin:-368.75px 0 0 -590px;transform:translate3d(0px,0px,0px) rotateY(0deg)"><div class="vidro"><img src="../telas/otilc-landing-1.png" alt="" /><div class="brilho" id="b-0"></div></div></div>
+        <div class="tela" style="width:1180px;height:737.5px;margin:-368.75px 0 0 -590px;transform:translate3d(90px,860px,60px) rotateY(0deg)"><div class="vidro"><img src="../telas/otilc-landing-2.png" alt="" /><div class="brilho" id="b-1"></div></div><div class="furo" style="left:600.6527777777777px;top:376.125px;width:235.18055555555554px;height:293.3611111111111px;border-radius:9px;background:#0e0e0e"></div><div class="peca" id="p-1-0" style="left:600.6527777777777px;top:376.125px;width:235.18055555555554px;height:293.3611111111111px;border-radius:9px;background-image:url(../telas/otilc-landing-2.png);background-size:1180px 737.5px;background-position:-600.6527777777777px -376.125px"></div><div class="furo" style="left:857.1388888888889px;top:376.125px;width:234.36111111111111px;height:293.3611111111111px;border-radius:9px;background:#0e0e0e"></div><div class="peca" id="p-1-1" style="left:857.1388888888889px;top:376.125px;width:234.36111111111111px;height:293.3611111111111px;border-radius:9px;background-image:url(../telas/otilc-landing-2.png);background-size:1180px 737.5px;background-position:-857.1388888888889px -376.125px"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const cam = [[0,20,-150,13,17,-0.6],[235,-20,360,7,6,0.8],[150,930,0,17,-16,-0.8]], passo = 10 / cam.length, viagem = 1.3;
+  const tl = gsap.timeline({ paused: true });
+  const mundo = ([x, y, z]) => ({ x: -x, y: -y, z: z });
+  const giro = ([, , , rx, ry, rz]) => ({ rotationX: rx, rotationY: ry, rotationZ: rz });
+  // Em cada parada a câmera deriva; entre paradas ela viaja. A última volta à primeira: o loop não tem emenda.
+  const deriva = ([x, y, z, rx, ry, rz]) => [x + 34, y - 10, z + 70, rx - 2, ry * 0.45, rz * 0.2];
+  gsap.set("#mundo", mundo(cam[0])); gsap.set("#giro", giro(cam[0])); gsap.set(".brilho", { xPercent: -130, skewX: -12 });
+  cam.forEach((k, i) => {
+    const t = i * passo, fim = deriva(k), prox = cam[(i + 1) % cam.length], parado = passo - viagem;
+    for (const [alvo, f] of [["#mundo", mundo], ["#giro", giro]]) {
+      tl.fromTo(alvo, f(k), { ...f(fim), duration: parado, ease: "sine.out", immediateRender: i === 0 }, t);
+      tl.fromTo(alvo, f(fim), { ...f(prox), duration: viagem, ease: "expo.inOut", immediateRender: false }, t + parado);
+    }
+  });
+  const paradas = [0,2];
+  paradas.forEach((p, i) => tl.fromTo("#b-" + i, { xPercent: -130 }, { xPercent: 330, duration: 1.6, ease: "sine.inOut", immediateRender: false }, p * passo + 0.15));
+  // As peças sobem da tela com sombra e voltam antes de a câmera sair.
+  const chao = { z: 0.5, boxShadow: "0px 0px 0px rgba(0,0,0,0)" };
+  for (const { id, alt, j, parada } of [{"id":"#p-1-0","alt":130,"j":0,"parada":2},{"id":"#p-1-1","alt":200,"j":1,"parada":2}]) {
+    const t = parada * passo;
+    gsap.set(id, chao);
+    tl.to(id, { z: alt, boxShadow: "0px " + alt * 0.3 + "px " + alt * 0.55 + "px rgba(0,0,0,.45)", duration: 0.9, ease: "back.out(1.5)" }, t + 0.05 + j * 0.12);
+    tl.to(id, { ...chao, duration: 0.5, ease: "power2.in" }, t + passo - viagem - 0.4 + j * 0.05);
+  }
+  window.__timelines = window.__timelines || {};
+  window.__timelines["otilc-landing"] = tl;
+</script>
+</body>
+</html>

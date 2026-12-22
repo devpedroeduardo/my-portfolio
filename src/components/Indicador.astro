@@ -1,0 +1,77 @@
+---
+// src/components/Indicador.astro
+// Capítulo atual, no canto. O disco é um eclipse: a lua sai da frente do sol conforme o capítulo avança.
+// Repete os títulos da página, por isso fica fora da árvore de acessibilidade.
+---
+
+<div class="indicador" aria-hidden="true"><i class="fase"><i></i></i><b class="n"></b><span class="nome"></span></div>
+
+<script>
+  import indicador from '../scripts/indicador';
+  indicador();
+</script>
+
+<style>
+  .indicador {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 2.75rem;
+    padding: 0 1.1rem 0 0.8rem;
+    border: 1px solid rgb(255 233 184 / 0.35);
+    border-radius: 999px;
+    background: rgb(5 11 16 / 0.8);
+    color: var(--coroa);
+    font-size: 0.92rem;
+    line-height: 1;
+    opacity: 0;
+    transform: translateY(0.75rem);
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+  }
+  .indicador:global(.ativo) {
+    opacity: 1;
+    transform: none;
+  }
+  .fase {
+    position: relative;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 50%;
+    background: var(--sol);
+    overflow: hidden;
+  }
+  .fase i {
+    position: absolute;
+    inset: 0.5px;
+    border-radius: 50%;
+    background: #0b1a23;
+  }
+  .n {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 767px) {
+    .indicador {
+      height: 2.4rem;
+      padding: 0 0.9rem 0 0.65rem;
+      font-size: 0.82rem;
+    }
+  }
+  /* No celular só a fase da lua e o número, ao lado da pausa: o título taparia o texto. */
+  @media (max-width: 767px) {
+    .indicador {
+      right: 3.5rem;
+      bottom: 0.75rem;
+      height: 2.25rem;
+      padding: 0 0.7rem 0 0.55rem;
+      gap: 0.4rem;
+    }
+    .indicador > :not(.fase, .n) {
+      display: none;
+    }
+  }
+</style>

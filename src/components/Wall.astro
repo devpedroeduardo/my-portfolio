@@ -1,0 +1,160 @@
+---
+// src/components/Wall.astro
+// Cena 6, o mural: a câmera sai do túnel num plano de telas reais, em três fileiras que correm em sentidos
+// opostos. A inclinação se desfaz com a rolagem e a velocidade da rolagem empurra as fileiras.
+import { Image } from 'astro:assets';
+import { pick, type Lang } from '../i18n';
+import finpocket1 from '../assets/my-finpocket-1.png';
+import finpocket2 from '../assets/my-finpocket-2.png';
+import finpocket3 from '../assets/my-finpocket-3.png';
+import landing1 from '../assets/otilc-landing-1.png';
+import landing2 from '../assets/otilc-landing-2.png';
+import neo1 from '../assets/neo-estech-1.png';
+import neo2 from '../assets/neo-estech-2.png';
+import otilc1 from '../assets/otilc-1.png';
+import otilc2 from '../assets/otilc-2.png';
+import otilc3 from '../assets/otilc-3.png';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+
+const phrase = pick(lang, {
+  pt: ['Tudo isto', 'está no ar', 'ou a caminho.'],
+  en: ['All of this', 'is live or', 'on its way.'],
+});
+
+const rows = [
+  [finpocket1, otilc3, neo2, landing1, finpocket3, otilc2],
+  [otilc1, finpocket2, landing2, neo1, otilc3, finpocket3],
+  [otilc2, finpocket1, neo2, otilc1, neo1, landing1],
+];
+---
+
+<section class="trilho wall entra">
+  <div class="palco">
+    <div class="fundo" aria-hidden="true">
+      <div class="plane">
+        {rows.map((row, i) => (
+          <div class="row" data-dir={i % 2 === 0 ? 1 : -1}>
+            {row.map((img) => (
+              <Image src={img} alt="" class="tile" widths={[480, 800]} sizes="(min-width: 768px) 42vw, 72vw" format="webp" quality={62} loading="lazy" decoding="async" />
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="seguro words">
+      <h2 class="display phrase wrap">{phrase.map((ln, k) => <Fragment>{k > 0 && ' '}<span class="ln">{ln}</span></Fragment>)}</h2>
+    </div>
+    <i class="aro" aria-hidden="true"></i>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.wall', () => import('../scripts/cenas/mural'));
+</script>
+
+<style>
+  .wall {
+    --pin: 178vh;
+    --sobre: calc(100lvh + 62vh);
+    z-index: 2;
+  }
+  .palco {
+    display: flex;
+    align-items: center;
+    min-height: min(100svh, 50rem);
+    background: var(--vazio);
+  }
+  .fundo {
+    position: absolute;
+    inset: 0;
+    perspective: 1300px;
+  }
+  .plane {
+    --h: max(25vw, 42svh);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    gap: 2vw;
+    justify-items: center;
+    translate: -50% -50%;
+    transform: rotateX(38deg) rotateZ(-13deg);
+  }
+  .row {
+    display: flex;
+    gap: 2vw;
+  }
+  .tile {
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: var(--h);
+    border-radius: 14px;
+  }
+  .words {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+  .phrase {
+    width: 100%;
+    margin-block: 0;
+    font-size: min(clamp(min(3rem, 13vw), 8vw, 8.5rem), 15svh);
+    line-height: 0.95;
+    text-wrap: wrap;
+    color: var(--coroa);
+  }
+  @media (min-width: 768px) {
+    .ln {
+      display: block;
+    }
+  }
+  /* A sombra da lua sobre o mural: escurece onde a frase está. */
+  .fundo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(5 11 16 / 0.72) 20%, rgb(5 11 16 / 0.62) 66%, transparent 92%);
+  }
+  .aro {
+    display: none;
+  }
+  :global(.filme) .aro {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20vmin;
+    height: 20vmin;
+    margin: -10vmin;
+    border: 0.7vmin solid #fff1cf;
+    border-radius: 50%;
+    box-shadow: inset 0 0 2vmin var(--sol);
+    pointer-events: none;
+  }
+  @media (max-width: 1023px) {
+    .wall {
+      --pin: 115vh;
+      --sobre: calc(100lvh + 42vh);
+    }
+  }
+  @media (max-width: 767px) {
+    .plane {
+      --h: 40svh;
+      gap: 4vw;
+    }
+    .row {
+      gap: 4vw;
+    }
+    .row:nth-child(3) {
+      display: none;
+    }
+    .fundo::after {
+      background: rgb(5 11 16 / 0.58);
+    }
+  }
+</style>

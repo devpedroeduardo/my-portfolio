@@ -1,0 +1,125 @@
+---
+// src/components/Mergulho.astro
+// Cena 11, o mergulho: telas nossas flutuam em volta do sol, a câmera passa por elas e entra nele.
+// No fim a tela inteira é sol, que é o fundo do contato. Cena só de imagem: não tem texto.
+import { Image } from 'astro:assets';
+import finpocket1 from '../assets/my-finpocket-1.png';
+import finpocket2 from '../assets/my-finpocket-2.png';
+import landing2 from '../assets/otilc-landing-2.png';
+import neo1 from '../assets/neo-estech-1.png';
+import neo2 from '../assets/neo-estech-2.png';
+import otilc1 from '../assets/otilc-1.png';
+import otilc2 from '../assets/otilc-2.png';
+
+// Posição na tela (fração a partir do centro) e distância da câmera.
+const telas = [
+  { img: otilc1, x: -0.3, y: -0.2, z: 2.1 },
+  { img: neo1, x: 0.34, y: 0.16, z: 2.6 },
+  { img: landing2, x: 0.27, y: -0.3, z: 3.2 },
+  { img: finpocket1, x: -0.36, y: 0.24, z: 3.7 },
+  { img: otilc2, x: 0.05, y: 0.42, z: 4.3 },
+  { img: neo2, x: -0.12, y: -0.46, z: 4.9 },
+  { img: finpocket2, x: 0.5, y: -0.06, z: 5.5 },
+];
+---
+
+<div class="trilho mergulho" aria-hidden="true">
+  <div class="palco">
+    <div class="brilho"></div>
+    <div class="sol"></div>
+    {telas.map(({ img, x, y, z }) => (
+      <div class="voa" data-x={x} data-y={y} data-z={z}>
+        <Image src={img} alt="" widths={[480, 800]} sizes="(min-width: 1024px) 34vw, 60vw" format="webp" quality={62} loading="lazy" decoding="async" />
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.mergulho', () => import('../scripts/cenas/mergulho'));
+</script>
+
+<style>
+  /* Sem o filme, a cena vira uma faixa: o sol nascendo na borda do contato. */
+  .mergulho {
+    position: relative;
+    z-index: 2;
+    background: var(--vazio);
+  }
+  .palco {
+    position: relative;
+    height: 16rem;
+    overflow: clip;
+    background: var(--vazio);
+  }
+  .sol,
+  .brilho {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+  }
+  .sol {
+    width: 100vmax;
+    height: 100vmax;
+    margin: -50vmax;
+    background: radial-gradient(closest-side, var(--sol) 88%, #ffd27a 96%, #fff1cf 99%, transparent);
+    transform: translateY(calc(50vmax - 4rem));
+  }
+  .brilho {
+    width: 90vmax;
+    height: 90vmax;
+    margin: -45vmax;
+    background: radial-gradient(closest-side, rgb(255 233 184 / 0.75) 0 18%, rgb(255 178 26 / 0.42) 32%, rgb(255 178 26 / 0.12) 62%, transparent);
+  }
+  .voa {
+    display: none;
+  }
+
+  :global(.filme) .mergulho {
+    --pin: 165vh;
+    background: none;
+    pointer-events: none;
+  }
+  :global(.filme) .palco {
+    position: sticky;
+    height: 100lvh;
+  }
+  :global(.filme) .sol {
+    transform: scale(0.2);
+  }
+  :global(.filme) .voa {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: min(46vw, 70svh);
+    margin-left: calc(min(46vw, 70svh) / -2);
+    margin-top: calc(min(46vw, 70svh) / -3.2);
+    visibility: hidden;
+  }
+  :global(.filme) .mergulho:global(.viva) .voa {
+    will-change: transform, opacity;
+  }
+  .voa :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+  }
+  @media (max-width: 1023px) {
+    :global(.filme) .mergulho {
+      --pin: 80vh;
+    }
+    /* Menos imagens no celular. */
+    :global(.filme) .voa:nth-of-type(n + 8) {
+      display: none;
+    }
+    :global(.filme) .voa {
+      width: 74vw;
+      margin-left: -37vw;
+      margin-top: -23vw;
+    }
+  }
+</style>

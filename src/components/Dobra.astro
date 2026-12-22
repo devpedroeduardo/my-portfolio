@@ -1,0 +1,128 @@
+---
+// src/components/Dobra.astro
+// Capítulo 5, a dobra: uma linha de ouro cruza o horizonte e a folha dobra nela. A metade de cima vai para trás,
+// a de baixo levanta, e a experiência está por baixo.
+import { pick, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'pt' } = Astro.props;
+const frase = pick(lang, { pt: ['O caminho', 'até aqui'], en: ['The road', 'so far'] });
+---
+
+<section id="trajetoria" class="trilho dobra entra" data-ponto="0.3" data-cap={frase.join(' ')}>
+  <div class="palco">
+    <div class="folha cima"><p class="cap">{lang === 'en' ? 'Chapter 5' : 'Capítulo 5'}</p><h2 class="display">{frase[0]} <span class="resto">{frase[1]}</span></h2><i class="sombra" aria-hidden="true"></i></div>
+    <div class="folha baixo" aria-hidden="true"><p class="display">{frase[1]}</p><i class="sombra"></i></div>
+    <i class="linha" aria-hidden="true"></i>
+  </div>
+</section>
+
+<script>
+  import { cena } from '../scripts/motor';
+  cena('.dobra', () => import('../scripts/cenas/dobra'));
+</script>
+
+<style>
+  .dobra {
+    --pin: 175vh;
+    --sobre: 100lvh;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .folha {
+    display: grid;
+    place-items: center;
+    padding: 6rem 1.25rem;
+    background: var(--vazio-2);
+  }
+  .baixo {
+    display: none;
+  }
+  .dobra:focus {
+    outline: none;
+  }
+  .cap {
+    color: var(--coroa);
+  }
+  :global(.filme) .cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(var(--header-h) + 7svh);
+    text-align: center;
+  }
+  .display {
+    margin: 0;
+    color: var(--coroa);
+    text-align: center;
+    font-size: min(13.6vw, 32svh);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .resto {
+    display: block;
+  }
+  .linha {
+    display: block;
+    height: 3px;
+    background: linear-gradient(to right, transparent, var(--sol) 12%, #fff1cf 50%, var(--sol) 88%, transparent);
+    box-shadow: 0 0 2.4rem 0.3rem rgb(255 178 26 / 0.65);
+  }
+
+  :global(.filme) .palco {
+    perspective: 1500px;
+  }
+  :global(.filme) .folha {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, #1b3140, #10212c 60%, var(--vazio-2));
+    backface-visibility: hidden;
+    transform-origin: 50% 50%;
+  }
+  /* Cada folha é a tela inteira recortada na metade: uma linha da frase encosta de cada lado da dobra. */
+  :global(.filme) .resto {
+    position: absolute;
+    opacity: 0;
+  }
+  :global(.filme) .cima .display {
+    align-self: end;
+    margin-bottom: calc(50lvh + 0.12em);
+  }
+  :global(.filme) .baixo .display {
+    align-self: start;
+    margin-top: calc(50lvh + 0.12em);
+  }
+  :global(.filme) .cima {
+    clip-path: inset(0 0 50% 0);
+  }
+  /* Um fio de luz na borda que se levanta: é ele que mostra a folha virando. */
+  :global(.filme) .folha::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-block: 3px solid var(--sol);
+    opacity: var(--fio, 0);
+  }
+  :global(.filme) .baixo {
+    display: grid;
+    clip-path: inset(50% 0 0 0);
+  }
+  .sombra {
+    position: absolute;
+    inset: 0;
+    background: var(--vazio);
+    opacity: 0;
+  }
+  :global(.filme) .linha {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 1.5px);
+  }
+  @media (max-width: 1023px) {
+    .dobra {
+      --pin: 85vh;
+    }
+  }
+</style>
