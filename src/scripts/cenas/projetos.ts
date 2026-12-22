@@ -23,7 +23,6 @@ export default function projetos({ raiz, larga }: Quadro) {
     .fromTo(quadro, { clipPath: 'circle(0vmin at 50% 50%)' }, { clipPath: 'circle(20vmin at 50% 50%)', duration: 1.4, ease: 'power2.out' }, 0.9)
     .to(quadro, { clipPath: 'circle(120vmin at 50% 50%)', duration: 5.6, ease: 'power2.in' }, 2.4)
     .fromTo(aro, { scale: 1 }, { scale: 6, duration: 5.6, ease: 'power2.in' }, 2.4)
-    .fromTo(janela.querySelector('.atras'), { clipPath: 'inset(-10% 50% -10% 50%)' }, { clipPath: 'inset(-10% -1% -10% -1%)', duration: 2, ease: 'power2.out' }, 0.9)
     .fromTo(janela.querySelector('.film-bar'), { opacity: 0 }, { opacity: 1, duration: 1 }, 7.2)
     .to({}, { duration: 1.4 }, 8.6);
 

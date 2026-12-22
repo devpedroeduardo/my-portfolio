@@ -227,7 +227,6 @@ const projects: Project[] = [
     <>
       <div class="trilho window">
         <div class="palco pin">
-          <p class="atras display" aria-hidden="true">{projects[0].title}</p>
           <i class="aro" aria-hidden="true"></i>
           <div class="open-iris" data-foco="0.97">
             <Film name={projects[0].film} wide label={projects[0].title} lang={lang} ratio="1600 / 1000" />
@@ -559,7 +558,6 @@ const projects: Project[] = [
     }
   }
 
-  .atras,
   .aro {
     display: none;
   }
@@ -602,14 +600,6 @@ const projects: Project[] = [
     aspect-ratio: auto !important;
     border-radius: 0;
     clip-path: circle(0 at 50% 50%);
-  }
-  :global(.filme) .atras {
-    display: block;
-    margin: 0;
-    color: var(--coroa);
-    font-size: 12.8vw;
-    line-height: 1;
-    white-space: nowrap;
   }
   :global(.filme) .aro {
     display: block;
